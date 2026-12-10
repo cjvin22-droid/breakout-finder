@@ -1,8 +1,48 @@
-<!DOCTYPE html>
+<!DOCTYPE html/* ---------- SCAN SYNC: the latest full live scan is saved on this device and to your account, so other devices (your phone) can see it without scanning ---------- */
+let SCANMETA=null;
+const SCNUM=["px","mc","av","cv","p6","p12","p24","rg","eg","rgps","gm","ttmRev","qd_","eps2","rgP","egP","racc","eacc","opm","opmP","opacc","dv","rg1y","fcf","de","dil","fwd","fwdCagr","fwdYrs","bear","base","bull","pg"],SCSTR=["name","sec","ind","scenKind","noVal","pin","baseFx","gb","dvB","fwdGap","fwdFy","repNew","repSince","qd","lgd","_kind"],SCBOOL=["rep","repPending","conc","tam","fad","trap","win"];
+const numO=(o,ks)=>{const r={};if(o&&typeof o==="object")ks.forEach(k=>{const v=nm(o[k]);if(v!==null)r[k]=v});return r};
+function packC(c){const o={};SCNUM.forEach(k=>{if(nn(c[k]))o[k]=+c[k]});SCSTR.forEach(k=>{if(typeof c[k]==="string")o[k]=c[k]});SCBOOL.forEach(k=>{if(typeof c[k]==="boolean")o[k]=c[k]});o.tk=unesc(c.tk);
+ ["scen","tgt","chk","inst","RV","GR","an","call","news","miss","repHits"].forEach(k=>{if(c[k]!=null)o[k]=c[k]});if(c.opt){const{contracts,...rest}=c.opt;o.opt=rest}
+ const h=c.hist;if(h&&h.c&&h.c.length>1){const n=h.c.length,s=Math.max(0,n-520);o.h={d0:h.d[s],dd:[],c:[],v:[]};for(let i=s;i<n;i++){o.h.dd.push(i>s?h.d[i]-h.d[i-1]:0);o.h.c.push(Math.round(h.c[i]*100)/100);o.h.v.push(Number.isFinite(h.v[i])?Math.round(h.v[i]):null)}}return o}
+/* Everything coming back is rebuilt field by field: numbers stay numbers, text is only ever shown escaped, and tickers must look like tickers */
+function unpackC(o){if(!o||typeof o!=="object")return null;const tk=cleanTk(o.tk);if(!tk)return null;const c={tk:esc(tk)};
+ SCNUM.forEach(k=>{const v=nm(o[k]);if(v!==null)c[k]=v});SCSTR.forEach(k=>{if(typeof o[k]==="string")c[k]=o[k].slice(0,2000)});SCBOOL.forEach(k=>{if(typeof o[k]==="boolean")c[k]=o[k]});if(c.px==null)return null;
+ const s=(x,n)=>typeof x==="string"?x.slice(0,n||600):"";c.name=c.name||c.tk;c.sec=c.sec||"Unknown";c.ind=c.ind||"Unknown";
+ if(o.scen&&typeof o.scen==="object")c.scen={method:s(o.scen.method,1500),bearT:s(o.scen.bearT),baseT:s(o.scen.baseT),bullT:s(o.scen.bullT)};
+ if(o.tgt&&typeof o.tgt==="object")c.tgt=numO(o.tgt,["low","cons","high"]);if(o.chk&&typeof o.chk==="object")c.chk={...numO(o.chk,["lo","mid","hi"]),agree:typeof o.chk.agree==="boolean"?o.chk.agree:null,txt:s(o.chk.txt,1500)};
+ if(o.inst&&typeof o.inst==="object")c.inst={...numO(o.inst,["own","ownChg","inv","invChg"]),q:s(o.inst.q,80)};
+ if(o.RV&&typeof o.RV==="object")c.RV={...numO(o.RV,["eps","rev","pt","dBuy","dSell"]),building:o.RV.building===true,since:s(o.RV.since,12)};
+ if(o.GR&&typeof o.GR==="object")c.GR={...numO(o.GR,["up","down"]),last:s(o.GR.last,12)||null,list:(Array.isArray(o.GR.list)?o.GR.list:[]).slice(0,6).map(x=>({d:s(x&&x.d,12),f:s(x&&x.f,80),a:s(x&&x.a,40),b:s(x&&x.b,40),act:s(x&&x.act,20)}))};
+ c.an={n:0,sb:0,b:0,h:0,s:0,up:0,down:0,...numO(o.an,["n","sb","b","h","s","up","down"])};c.call=o.call&&typeof o.call==="object"?numO(o.call,["cur","avg","put"]):null;if(c.call&&!(c.call.avg>0))c.call=null;
+ if(o.opt&&typeof o.opt==="object"){const x=o.opt,ol=a=>(Array.isArray(a)?a:[]).slice(0,5).map(y=>({k:nm(y&&y.k),e:s(y&&y.e,10),v:nm(y&&y.v),oi:nm(y&&y.oi)}));c.opt=x.none===true?{none:true}:{...numO(x,["cur","put","avg","days","curSet"]),day:s(x.day,10),top:ol(x.top),unusual:ol(x.unusual),bf:x.bf&&typeof x.bf==="object"?numO(x.bf,["cur","avg","days","n"]):undefined}}
+ c.news=Array.isArray(o.news)?o.news.slice(0,6).map(x=>({d:nm(x&&x.d)||0,t:s(x&&x.t,300),u:s(x&&x.u,500),src:s(x&&x.src,80)})).filter(x=>x.t):null;
+ c.miss=(Array.isArray(o.miss)?o.miss:[]).slice(0,40).map(x=>s(x,400));c.repHits=Array.isArray(o.repHits)?o.repHits.slice(0,8).map(x=>s(x,60)):undefined;
+ if(o.h&&Array.isArray(o.h.c)&&o.h.c.length>1){let d=nm(o.h.d0)||0;const rows=[];for(let i=0;i<Math.min(o.h.c.length,600);i++){d+=i?(nm(o.h.dd&&o.h.dd[i])||0):0;const cl=nm(o.h.c[i]);if(cl===null)continue;rows.push({d,c:cl,v:nm(o.h.v&&o.h.v[i])})}c.hist=rows.length>1?mkHist(rows):null}else c.hist=null;
+ return enrich(c)}
+function scanPack(){const RK=rankedOf(DATA),keep=new Set(RK.q.concat(RK.r.slice(0,60)));DATA.forEach(c=>{const t=unesc(c.tk);if(WL.includes(t)||TR.open.some(x=>x.tk===t))keep.add(c)});
+ const W=weights();return{v:1,at:new Date().toISOString(),stamp:STAMP,n:DATA.length,fails:HARD.filter(r=>S.on[r.id]).map(r=>[r.s,DATA.filter(c=>ruleState(r,c)===false).length]).filter(x=>x[1]),
+  lead:LEAD.slice(0,3),sectors:{...SECTORS},secdet:SECDET,seclbl:SECLBL,note:SCANNOTE,src:Provider.name,companies:[...keep].map(packC)}}
+function restoreScan(p,from){if(!p||typeof p!=="object"||!Array.isArray(p.companies))return false;const list=p.companies.slice(0,400).map(unpackC).filter(Boolean);if(!list.length)return false;
+ Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);if(p.sectors&&typeof p.sectors==="object")for(const k in p.sectors){const v=nm(p.sectors[k]);if(v!==null)SECTORS[String(k).slice(0,60)]=v}
+ SECDET={};if(p.secdet&&typeof p.secdet==="object")for(const k in p.secdet){const x=p.secdet[k];if(x&&typeof x==="object")SECDET[String(k).slice(0,60)]={...numO(x,["m1","m3","m6"]),etf:String(x.etf||"").slice(0,8)}}
+ LEAD=(Array.isArray(p.lead)?p.lead:[]).slice(0,3).map(x=>String(x).slice(0,60));SECLBL=String(p.seclbl||"3-month").slice(0,40);
+ SCANMETA={n:nm(p.n)||list.length,fails:(Array.isArray(p.fails)?p.fails:[]).slice(0,20).map(x=>[String(x&&x[0]).slice(0,60),nm(x&&x[1])||0]),from:from||""};
+ DATA=list;STAMP=String(p.stamp||"").slice(0,40);SCANNOTE=String(p.note||"").slice(0,600)+(from?` ${from}`:"");LAST=[];setBadge();if(TAB==="r"||TAB==="w")render();return true}
+async function scanSave(){if(!DATA||!DATA.length)return;let p;try{p=scanPack()}catch(e){return}SCANMETA=null;try{localStorage.setItem("pbs-scanat",p.at)}catch(e){}IDB.set("__lastscan",p);if(CLOUDON()&&SESS)scanPush(p)}
+async function scanPush(p){try{const body=JSON.stringify({user_id:SESS.uid,at:p.at,data:p});if(body.length>5.5e6)return;if(!await fresh())return;
+ const r=await fetch(CLOUD.url+"/rest/v1/user_scans",{method:"POST",headers:{apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token,"content-type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body});if(!r.ok)throw new Error(String(r.status))}catch(e){CMSG="Couldn’t save the scan to your account ("+String(e&&e.message||e).slice(0,60)+")."}}
+async function scanPull(){if(!CLOUDON()||!SESS||SCANNING)return;try{if(!await fresh())return;const h={apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token},u=CLOUD.url+"/rest/v1/user_scans?user_id=eq."+encodeURIComponent(SESS.uid);
+ const r=await fetch(u+"&select=at",{headers:h});if(!r.ok)return;const row=(await r.json())[0],local=localStorage.getItem("pbs-scanat")||"";
+ if(!row){if(local){const p=await IDB.get("__lastscan");if(p)scanPush(p)}return}if(!(Date.parse(row.at)>(local?Date.parse(local):0)))return;
+ const r2=await fetch(u+"&select=data",{headers:h});if(!r2.ok)return;const p=((await r2.json())[0]||{}).data;if(SCANNING)return;
+ if(restoreScan(p,"Synced from your account.")){try{localStorage.setItem("pbs-scanat",String(row.at))}catch(e){}IDB.set("__lastscan",p)}}catch(e){}}
+IDB.get("__lastscan").then(p=>{if(p&&!DATA&&!SCANNING)restoreScan(p,"")}).catch(()=>{});
+>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eg8rstnGtT9NFjNiRWGI1POvNnX8BRG5hDw6CftqYD8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-23myvvfWEASUdPmwg8xNvHvCszTvdOWTZNsBY2rrQPo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -600,9 +640,9 @@ function card(c,i){const m=c.m,lo=c.bear,hi=c.bull,P=v=>((v-lo)/(hi-lo)*100).toF
  <p>Missing or unverified: ${c.miss.length?c.miss.map(E).join("; "):"none flagged"}. Thesis, catalysts, risks and sources come from the live research layer, which is not connected.</p></details></article>`}
 
 function render(){if(TAB==="t"){renderT();return}setTimeout(()=>{try{document.querySelectorAll(".chart").forEach(tabColor)}catch(e){}},0);if(TAB==="w"){renderW();return}if(!DATA){if(LOOK.length||LOOKMSG)$("#out").innerHTML=lookHTML()+READY;return}const W=weights();DATA.forEach(c=>c.m.score=score(c,W));const RK=rankedOf(DATA),qual=RK.q,rc=RK.r,showR=qual.length<5?rc.slice(0,RN):[],list=qual.concat(showR),allP=list;LAST=qual.concat(qual.length<5?rc:[]);
- const fails=HARD.filter(r=>S.on[r.id]).map(r=>[r.s,DATA.filter(c=>ruleState(r,c)===false).length]).filter(x=>x[1]);
+ const fails=SCANMETA?SCANMETA.fails:HARD.filter(r=>S.on[r.id]).map(r=>[r.s,DATA.filter(c=>ruleState(r,c)===false).length]).filter(x=>x[1]);
  let h=lookHTML()+`${allP.length?`<div class="copybar"><div><b>Copy for AI research</b><span>Copies the top picks with all their numbers and valuation assumptions, ready to paste into Claude or another AI.</span></div><div class="cb">${[5,10,20].map(n=>`<button class="run" data-copy="${n}">Copy top ${n}</button>`).join("")}</div>${COPYMSG?`<p class="cmsg" role="status">${esc(COPYMSG)}</p>`:""}</div>`:""}<div class="lead">${LEAD.map((s,i)=>`<div>Leading sector ${i+1}<b>${E(s)}</b><span class="up">${pct(SECTORS[s])} (${SECLBL})</span>${SECDET[s]?`<br>1-month ${pct(SECDET[s].m1)}, ${SECDET[s].m1*3>SECDET[s].m3?"momentum rising":"momentum cooling"}`:""}</div>`).join("")}</div>
- <div class="status">${qual.length} of ${DATA.length} companies meet every requirement${qual.length<5&&rc.length?"; the top research candidates are listed after them":""}.<br>Prices as of ${STAMP}. Source: ${Provider.name}.${PROG?`<br><b>${PROG}</b>`:""}${SCANNOTE?" "+esc(SCANNOTE):""}${aiStatus()}${fails.length?`<br>Failing each requirement: ${fails.map(x=>x[0]+" ("+x[1]+")").join(", ")}.`:""}</div>`;
+ <div class="status">${qual.length} of ${SCANMETA?SCANMETA.n:DATA.length} companies meet every requirement${qual.length<5&&rc.length?"; the top research candidates are listed after them":""}.<br>Prices as of ${STAMP}. Source: ${Provider.name}.${PROG?`<br><b>${PROG}</b>`:""}${SCANNOTE?" "+esc(SCANNOTE):""}${aiStatus()}${fails.length?`<br>Failing each requirement: ${fails.map(x=>x[0]+" ("+x[1]+")").join(", ")}.`:""}</div>`;
  if(COPYFALL)h+=`<details class="cpy" open><summary>Copy this text for AI research</summary><textarea readonly>${esc(COPYFALL)}</textarea></details>`;
  h+=qual.length?`<h3 class="sec">Meets every requirement (${qual.length})</h3>`+qual.map(card).join(""):"";
  if(showR.length)h+=`<h3 class="sec">Research candidates</h3><p class="note">Fewer than five companies meet every requirement, so these are the highest-ranked others that meet the market cap and liquidity requirements. Each one failed or couldn’t verify at least one other requirement, listed on its card. They are not confirmed opportunities. They’re ordered by fewest failed requirements first, then by score, and previously identified companies without new evidence are ranked lower.</p>`+showR.map((c,i)=>card(c,qual.length+i)).join("")+(rc.length>RN?`<button data-more>Show 5 more research candidates</button>`:"");
@@ -613,7 +653,7 @@ function render(){if(TAB==="t"){renderT();return}setTimeout(()=>{try{document.qu
 $("#run").onclick=async()=>{const b=$("#run");if(!SCANNING&&S.src==="live")notePrep();AUTOTOK++;RN=5;if(!SCANNING)setBadge(true);if(SCANNING){STOP=true;b.textContent="Stopping…";return}SCANNING=true;STOP=false;b.textContent=S.src==="live"?"Stop scan":"Scanning…";if(S.src!=="live")b.disabled=true;
  $("#out").innerHTML=`<div class="status" role="status">Fetching the universe from ${Provider.name}…</div>`;
  try{const raw=await Provider.fetchUniverse();$("#out").innerHTML=`<div class="status" role="status">Scoring ${raw.length} companies…</div>`;await sleep(500);
-  DATA=raw.map(enrich);setBadge();STAMP=new Date().toLocaleString();setTab("r");if(S.src==="live"){const RK=rankedOf(DATA);noteDone(`Scan finished: ${RK.q.length} meet every requirement and ${RK.r.length} are research candidates.`)}if(S.src==="live"&&S.aion!==false&&S.autoai!==false&&(S.akey||"").trim())autoResearch()}
+  DATA=raw.map(enrich);SCANMETA=null;setBadge();STAMP=new Date().toLocaleString();setTab("r");if(S.src==="live"&&!QUICK)scanSave();if(S.src==="live"){const RK=rankedOf(DATA);noteDone(`Scan finished: ${RK.q.length} meet every requirement and ${RK.r.length} are research candidates.`)}if(S.src==="live"&&S.aion!==false&&S.autoai!==false&&(S.akey||"").trim())autoResearch()}
  catch(e){$("#out").innerHTML=`<div class="empty">The scan failed: ${esc(e.message)}.${isLocked()?"":" Check the data provider connection and run it again."}</div>`}
  SCANNING=false;STOP=false;QUICK=false;b.disabled=false;b.textContent="Run scan"};
 /* ---------- AI RESEARCH (judgment rules the data can't answer) ---------- */
@@ -857,7 +897,7 @@ async function syncNow(){if(!CLOUDON()||!SESS||CBUSY)return;CBUSY=true;acctUI();
   else if(known===null){const m=mergePacks(c,localPack());applyPack(m);await push(m)}   // a device signing in for the first time: combine both
   else if(CPEND){const m=c._rev===known?localPack():mergePacks(c,localPack());if(c._rev!==known)applyPack(m);CPEND=false;await push(m)}   // send this device's changes
   else if(c._rev!==known){applyPack(c);setMark(c._rev)}               // take changes made on another device
-  CSTATE="ok";CMSG="";CLAST=Date.now()}
+  CSTATE="ok";CMSG="";CLAST=Date.now();scanPull()}
  catch(e){CSTATE=SESS?"err":"";CMSG=String(e&&e.message||e).slice(0,160)}finally{CBUSY=false;acctUI();if(CPEND&&CSTATE==="ok")cloudQueue()}}
 function cloudQueue(){if(!CLOUDON()||!SESS)return;CPEND=true;clearTimeout(CQT);CQT=setTimeout(syncNow,1500)}
 try{const _set3=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set3.call(this,k,v);try{if(this===localStorage&&!APPLYING&&SYNCK.includes(k))cloudQueue()}catch(e){}}}catch(e){}
