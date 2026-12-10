@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-wOtWWcQ0IABvL/dHKD8ejQ0h2qUTeAsmkG3UwvvAnAY='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JyNHaaN/pgN6V1g6ejQjMu/sIXkX4XbXPCp5Jjkocbw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -536,7 +536,7 @@ function hist(r,c){const A=[[0,c.px],[126,c.px/(1+c.p6/100)],[252,c.px/(1+c.p12/
  const days=[];let t=dnum(new Date().toISOString().slice(0,10));while(days.length<N){const wd=new Date(t*DAYMS).getUTCDay();if(wd&&wd<6)days.push(t);t--}days.reverse();
  return mkHist(a.map((p,i)=>({d:days[i],c:p,v:(c.av||1)*1e6*(.5+r())})))}
 const UPC="#00c805",DNC="#ff5000";
-function svg(c,k){if((k==="w"||k==="m")&&(S.src||"demo")!=="live"&&c.hist&&!(c.intra&&c.intra[k]))demoIntra(c,k);const ih=(k==="w"||k==="m")&&c.intra&&c.intra[k]&&!c.intra[k].none?c.intra[k]:null,h=ih||c.hist;if(!h||!h.c||h.c.length<2)return`<p class="note">Price history unavailable.</p>`;
+function svg(c,k){if((k==="w"||k==="m")&&(S.src||"demo")!=="live"&&c.hist&&!(c.intra&&c.intra[k]))demoIntra(c,k);const ih=(k==="w"||k==="m")&&c.intra&&c.intra[k]&&!c.intra[k].none?c.intra[k]:null,h=ih||c.hist;if(!h||!h.c||h.c.length<2)return`<p class="note">${c.lazyHist&&!c.histDone?"Loading price chart…":"Price history unavailable."}</p>`;
  const R=RNG.find(x=>x[0]===k)||RNG[2],N=h.c.length,s0=ih?0:Math.max(0,N-Math.min(N,R[2])),n=N-s0;if(n<2)return`<p class="note">Not enough price history for this range.</p>`;
  const W=640,H=230,PL=6,PR=6,PT=22,PH=170,VT=196,VH=28;let lo=Infinity,hi=-Infinity;for(let i=s0;i<N;i++){const p=h.c[i];if(p<lo)lo=p;if(p>hi)hi=p}
  const pad=(hi-lo)*.08||hi*.02||1,y0=Math.max(0,lo-pad),y1=hi+pad,X=i=>PL+(W-PL-PR)*(i-s0)/(n-1),Y=p=>PT+PH*(1-(p-y0)/(y1-y0)),step=Math.max(1,Math.floor(n/900)),f=v=>v.toFixed(1);
@@ -563,7 +563,7 @@ function chartHover(e){const sv=e.target&&e.target.closest?e.target.closest("svg
  const hd=sv.parentElement.querySelector(".rh");if(hd)rhSet(hd,{p:h.c[i],d:h.c[i]-h.c[s0],pc:(h.c[i]/h.c[s0]-1)*100})}
 function rhSet(hd,v){const p=hd.querySelector(".rhp"),c=hd.querySelector(".rhc");if(!v){p.textContent="$"+f1(+hd.dataset.last,2);c.style.color=hd.dataset.up==="1"?UPC:DNC;c.textContent=hd.dataset.chg+" ";const s=document.createElement("span");s.textContent=hd.dataset.lab;c.append(s);return}
  p.textContent="$"+f1(v.p,2);c.style.color=v.d>=0?UPC:DNC;c.textContent=`${v.d<0?"-":"+"}$${Math.abs(v.d).toFixed(2)} (${v.pc<0?"":"+"}${v.pc.toFixed(2)}%) `;const s=document.createElement("span");s.textContent="since start of range";c.append(s)}
-function chartBox(c){let k=RSEL[c.tk]||"y";if(!RNG.some(x=>x[0]===k))k="y";if((k==="w"||k==="m")&&(S.src||"demo")==="live"&&!(c.intra&&c.intra[k]))setTimeout(()=>loadIntra(c,k).then(redrawCharts),0);return`<div class="chart"><div class="cv" data-tk="${c.tk}">${svg(c,k)}</div><div class="seg rhs" role="group" aria-label="Chart range">${RNG.map(([x,l])=>`<button data-rg="${x}" data-tk="${c.tk}" aria-pressed="${x===k}">${({w:"1W",m:"1M",m3:"3M",y:"1Y",y2:"2Y",y3:"3Y",y5:"5Y",a:"ALL"})[x]}</button>`).join("")}</div><div class="cto">${[["vol","Volume"],["ma50","50-day average"],["ma200","200-day average"],["scen","Bear, base and bull prices"]].map(([x,l])=>`<label><input type="checkbox" data-cto="${x}" ${CHO[x]?"checked":""}>${l}</label>`).join("")}</div></div>`}
+function chartBox(c){let k=RSEL[c.tk]||"y";if(!c.hist&&c.lazyHist&&!c.histBusy&&!c.histDone)setTimeout(()=>histLoad(c).then(redrawCharts),0);if(!RNG.some(x=>x[0]===k))k="y";if((k==="w"||k==="m")&&(S.src||"demo")==="live"&&!(c.intra&&c.intra[k]))setTimeout(()=>loadIntra(c,k).then(redrawCharts),0);return`<div class="chart"><div class="cv" data-tk="${c.tk}">${svg(c,k)}</div><div class="seg rhs" role="group" aria-label="Chart range">${RNG.map(([x,l])=>`<button data-rg="${x}" data-tk="${c.tk}" aria-pressed="${x===k}">${({w:"1W",m:"1M",m3:"3M",y:"1Y",y2:"2Y",y3:"3Y",y5:"5Y",a:"ALL"})[x]}</button>`).join("")}</div><div class="cto">${[["vol","Volume"],["ma50","50-day average"],["ma200","200-day average"],["scen","Bear, base and bull prices"]].map(([x,l])=>`<label><input type="checkbox" data-cto="${x}" ${CHO[x]?"checked":""}>${l}</label>`).join("")}</div></div>`}
 function tabColor(box){const hd=box.querySelector(".rh"),col=hd&&hd.dataset.up==="1"?UPC:DNC;box.querySelectorAll(".rhs button").forEach(b=>b.style.color=b.getAttribute("aria-pressed")==="true"?col:"")}
 function redrawCharts(){document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll(".chart .cv").forEach(cv=>{const t=cv.dataset.tk,c=ALLC().find(x=>x.tk===t);if(c)cv.innerHTML=svg(c,RNG.some(x=>x[0]===RSEL[t])?RSEL[t]:"y")});document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll("[data-cto]").forEach(x=>x.checked=!!CHO[x.dataset.cto])}
 function newsHtml(c){const n=c.news;return`<div class="news"><b>Recent news</b>`+(n&&n.length?`<ul>${n.map(x=>`<li><span>${new Date(Date.now()-x.d*864e5).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span>${x.t?(x.u&&/^https:/.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`:esc(x.t))+(x.src?` <i>(${esc(x.src)})</i>`:""):esc(c.name)+" "+x.h}</li>`).join("")}</ul>${n[0].t?"":`<p>Sample headlines for the demo companies.</p>`}`:`<p>News unavailable. That does not mean there is none.</p>`)+`</div>`}
@@ -885,13 +885,15 @@ async function authFromLink(){const h=new URLSearchParams(location.hash.replace(
   if(h.get("type")==="recovery")acctOpen("newpw");else{await syncNow();say(`Email confirmed. Signed in as ${SESS.email}.`)}}catch(e){signedOut("That sign-in link didn’t work. Sign in with your email and password.")}}
 if(CLOUDON()){$("#acct").onclick=acctClick;$("#acx").onclick=()=>{$("#acctd").hidden=true};$("#acnew").onclick=()=>acctGo("up");$("#acfg").onclick=()=>acctGo("forgot");$("#acctf").addEventListener("submit",e=>{e.preventDefault();acctGo(ACMODE==="newpw"?"newpw":"in")});
  acctUI();authFromLink().then(()=>{if(SESS)syncNow()});setInterval(()=>{if(SESS&&!document.hidden)syncNow()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SESS)syncNow()})}
-/* ---------- SCAN SYNC: the latest full live scan is saved on this device and to your account, so other devices (your phone) can see it without scanning ---------- */
+/* ---------- SCAN SYNC: the latest full live scan (every company, full price history) is saved on this device and to your account, so your other devices can open it without scanning ---------- */
 let SCANMETA=null;
-const SCNUM=["px","mc","av","cv","p6","p12","p24","rg","eg","rgps","gm","ttmRev","qd_","eps2","rgP","egP","racc","eacc","opm","opmP","opacc","dv","rg1y","fcf","de","dil","fwd","fwdCagr","fwdYrs","bear","base","bull","pg"],SCSTR=["name","sec","ind","scenKind","noVal","pin","baseFx","gb","dvB","fwdGap","fwdFy","repNew","repSince","qd","lgd","_kind"],SCBOOL=["rep","repPending","conc","tam","fad","trap","win"];
+const SCNUM=["px","mc","av","cv","p6","p12","p24","rg","eg","rgps","gm","ttmRev","eps2","rgP","egP","racc","eacc","opm","opmP","opacc","dv","rg1y","fcf","de","dil","fwd","fwdCagr","fwdYrs","bear","base","bull","pg"],SCSTR=["name","sec","ind","scenKind","noVal","pin","baseFx","gb","dvB","fwdGap","fwdFy","repNew","repSince","qd","lgd","_kind"],SCBOOL=["rep","repPending","conc","tam","fad","trap","win"];
 const numO=(o,ks)=>{const r={};if(o&&typeof o==="object")ks.forEach(k=>{const v=nm(o[k]);if(v!==null)r[k]=v});return r};
 function packC(c){const o={};SCNUM.forEach(k=>{if(nn(c[k]))o[k]=+c[k]});SCSTR.forEach(k=>{if(typeof c[k]==="string")o[k]=c[k]});SCBOOL.forEach(k=>{if(typeof c[k]==="boolean")o[k]=c[k]});o.tk=unesc(c.tk);
- ["scen","tgt","chk","inst","RV","GR","an","call","news","miss","repHits"].forEach(k=>{if(c[k]!=null)o[k]=c[k]});if(c.opt){const{contracts,...rest}=c.opt;o.opt=rest}
- const h=c.hist;if(h&&h.c&&h.c.length>1){const n=h.c.length,s=Math.max(0,n-520);o.h={d0:h.d[s],dd:[],c:[],v:[]};for(let i=s;i<n;i++){o.h.dd.push(i>s?h.d[i]-h.d[i-1]:0);o.h.c.push(Math.round(h.c[i]*100)/100);o.h.v.push(Number.isFinite(h.v[i])?Math.round(h.v[i]):null)}}return o}
+ ["scen","tgt","chk","inst","RV","GR","an","call","news","miss","repHits","_bk","_pt"].forEach(k=>{if(c[k]!=null)o[k]=c[k]});if(c._val){const{e,...v}=c._val;o._val={...v,e:e?{d:e.d,ra:e.ra,rl:e.rl,rh:e.rh,ea:e.ea,el:e.el,eh:e.eh,n:e.n}:null}}
+ if(c.opt){const{contracts,...rest}=c.opt;o.opt=rest}return o}
+function packH(c){const h=c.hist;if(!h||!h.c||h.c.length<2)return null;const n=h.c.length,o={d0:h.d[0],dd:[],c:[],v:[]};for(let i=0;i<n;i++){o.dd.push(i?h.d[i]-h.d[i-1]:0);o.c.push(Math.round(h.c[i]*100)/100);o.v.push(Number.isFinite(h.v[i])?Math.round(h.v[i]):null)}return o}
+function unpackH(o){if(!o||!Array.isArray(o.c)||o.c.length<2)return null;let d=nm(o.d0)||0;const rows=[];for(let i=0;i<Math.min(o.c.length,20000);i++){d+=i?(nm(o.dd&&o.dd[i])||0):0;const cl=nm(o.c[i]);if(cl===null)continue;rows.push({d,c:cl,v:nm(o.v&&o.v[i])})}return rows.length>1?mkHist(rows):null}
 /* Everything coming back is rebuilt field by field: numbers stay numbers, text is only ever shown escaped, and tickers must look like tickers */
 function unpackC(o){if(!o||typeof o!=="object")return null;const tk=cleanTk(o.tk);if(!tk)return null;const c={tk:esc(tk)};
  SCNUM.forEach(k=>{const v=nm(o[k]);if(v!==null)c[k]=v});SCSTR.forEach(k=>{if(typeof o[k]==="string")c[k]=o[k].slice(0,2000)});SCBOOL.forEach(k=>{if(typeof o[k]==="boolean")c[k]=o[k]});if(c.px==null)return null;
@@ -905,26 +907,36 @@ function unpackC(o){if(!o||typeof o!=="object")return null;const tk=cleanTk(o.tk
  if(o.opt&&typeof o.opt==="object"){const x=o.opt,ol=a=>(Array.isArray(a)?a:[]).slice(0,5).map(y=>({k:nm(y&&y.k),e:s(y&&y.e,10),v:nm(y&&y.v),oi:nm(y&&y.oi)}));c.opt=x.none===true?{none:true}:{...numO(x,["cur","put","avg","days","curSet"]),day:s(x.day,10),top:ol(x.top),unusual:ol(x.unusual),bf:x.bf&&typeof x.bf==="object"?numO(x.bf,["cur","avg","days","n"]):undefined}}
  c.news=Array.isArray(o.news)?o.news.slice(0,6).map(x=>({d:nm(x&&x.d)||0,t:s(x&&x.t,300),u:s(x&&x.u,500),src:s(x&&x.src,80)})).filter(x=>x.t):null;
  c.miss=(Array.isArray(o.miss)?o.miss:[]).slice(0,40).map(x=>s(x,400));c.repHits=Array.isArray(o.repHits)?o.repHits.slice(0,8).map(x=>s(x,60)):undefined;
- if(o.h&&Array.isArray(o.h.c)&&o.h.c.length>1){let d=nm(o.h.d0)||0;const rows=[];for(let i=0;i<Math.min(o.h.c.length,600);i++){d+=i?(nm(o.h.dd&&o.h.dd[i])||0):0;const cl=nm(o.h.c[i]);if(cl===null)continue;rows.push({d,c:cl,v:nm(o.h.v&&o.h.v[i])})}c.hist=rows.length>1?mkHist(rows):null}else c.hist=null;
- return enrich(c)}
-function scanPack(){const RK=rankedOf(DATA),keep=new Set(RK.q.concat(RK.r.slice(0,60)));DATA.forEach(c=>{const t=unesc(c.tk);if(WL.includes(t)||TR.open.some(x=>x.tk===t))keep.add(c)});
- const W=weights();return{v:1,at:new Date().toISOString(),stamp:STAMP,n:DATA.length,fails:HARD.filter(r=>S.on[r.id]).map(r=>[r.s,DATA.filter(c=>ruleState(r,c)===false).length]).filter(x=>x[1]),
-  lead:LEAD.slice(0,3),sectors:{...SECTORS},secdet:SECDET,seclbl:SECLBL,note:SCANNOTE,src:Provider.name,companies:[...keep].map(packC)}}
-function restoreScan(p,from){if(!p||typeof p!=="object"||!Array.isArray(p.companies))return false;const list=p.companies.slice(0,400).map(unpackC).filter(Boolean);if(!list.length)return false;
- Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);if(p.sectors&&typeof p.sectors==="object")for(const k in p.sectors){const v=nm(p.sectors[k]);if(v!==null)SECTORS[String(k).slice(0,60)]=v}
+ if(o._bk&&typeof o._bk==="object")c._bk=numO(o._bk,["bv","ni"]);c._pt=numO(o._pt,["tl","tc","th"]);
+ if(o._val&&typeof o._val==="object"){const v=numO(o._val,["ttm","mc","sh","ps","yrs","cum","cagr"]),e=o._val.e;if(nn(v.ttm)&&nn(v.ps)&&nn(v.sh)&&e&&typeof e==="object"&&typeof e.d==="string"&&nm(e.ra)>0)c._val={...v,ok23:o._val.ok23===true,e:{d:e.d.slice(0,10),...numO(e,["ra","rl","rh","ea","el","eh","n"])}}}
+ c.hist=null;c.lazyHist=true;return enrich(c)}
+function scanPack(){const at=new Date().toISOString();return{v:2,at,stamp:STAMP,n:DATA.length,lead:LEAD.slice(0,3),sectors:{...SECTORS},secdet:SECDET,seclbl:SECLBL,note:SCANNOTE,src:Provider.name}}
+function restoreMeta(p){Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);if(p.sectors&&typeof p.sectors==="object")for(const k in p.sectors){const v=nm(p.sectors[k]);if(v!==null)SECTORS[String(k).slice(0,60)]=v}
  SECDET={};if(p.secdet&&typeof p.secdet==="object")for(const k in p.secdet){const x=p.secdet[k];if(x&&typeof x==="object")SECDET[String(k).slice(0,60)]={...numO(x,["m1","m3","m6"]),etf:String(x.etf||"").slice(0,8)}}
- LEAD=(Array.isArray(p.lead)?p.lead:[]).slice(0,3).map(x=>String(x).slice(0,60));SECLBL=String(p.seclbl||"3-month").slice(0,40);
- SCANMETA={n:nm(p.n)||list.length,fails:(Array.isArray(p.fails)?p.fails:[]).slice(0,20).map(x=>[String(x&&x[0]).slice(0,60),nm(x&&x[1])||0]),from:from||""};
- DATA=list;STAMP=String(p.stamp||"").slice(0,40);SCANNOTE=String(p.note||"").slice(0,600)+(from?` ${from}`:"");LAST=[];setBadge();if(TAB==="r"||TAB==="w")render();return true}
-async function scanSave(){if(!DATA||!DATA.length)return;let p;try{p=scanPack()}catch(e){return}SCANMETA=null;try{localStorage.setItem("pbs-scanat",p.at)}catch(e){}IDB.set("__lastscan",p);if(CLOUDON()&&SESS)scanPush(p)}
-async function scanPush(p){try{const body=JSON.stringify({user_id:SESS.uid,at:p.at,data:p});if(body.length>5.5e6)return;if(!await fresh())return;
- const r=await fetch(CLOUD.url+"/rest/v1/user_scans",{method:"POST",headers:{apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token,"content-type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body});if(!r.ok)throw new Error(String(r.status))}catch(e){CMSG="Couldn’t save the scan to your account ("+String(e&&e.message||e).slice(0,60)+")."}}
-async function scanPull(){if(!CLOUDON()||!SESS||SCANNING)return;try{if(!await fresh())return;const h={apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token},u=CLOUD.url+"/rest/v1/user_scans?user_id=eq."+encodeURIComponent(SESS.uid);
- const r=await fetch(u+"&select=at",{headers:h});if(!r.ok)return;const row=(await r.json())[0],local=localStorage.getItem("pbs-scanat")||"";
- if(!row){if(local){const p=await IDB.get("__lastscan");if(p)scanPush(p)}return}if(!(Date.parse(row.at)>(local?Date.parse(local):0)))return;
- const r2=await fetch(u+"&select=data",{headers:h});if(!r2.ok)return;const p=((await r2.json())[0]||{}).data;if(SCANNING)return;
- if(restoreScan(p,"Synced from your account.")){try{localStorage.setItem("pbs-scanat",String(row.at))}catch(e){}IDB.set("__lastscan",p)}}catch(e){}}
-IDB.get("__lastscan").then(p=>{if(p&&!DATA&&!SCANNING)restoreScan(p,"")}).catch(()=>{});
+ LEAD=(Array.isArray(p.lead)?p.lead:[]).slice(0,3).map(x=>String(x).slice(0,60));SECLBL=String(p.seclbl||"3-month").slice(0,40);STAMP=String(p.stamp||"").slice(0,40)}
+function restoreScan(p,list,from){if(!p||typeof p!=="object"||!Array.isArray(list))return false;const L=list.slice(0,6000).map(unpackC).filter(Boolean);if(!L.length)return false;
+ restoreMeta(p);SCANMETA=null;DATA=L;SCANNOTE=String(p.note||"").slice(0,600)+(from?` ${from}`:"");LAST=[];setBadge();if(TAB==="r"||TAB==="w")render();return true}
+/* Price history loads when a chart is shown: from this device's saved data first, then from your account */
+async function histLoad(c){if(c.hist||c.histBusy)return;c.histBusy=true;const tk=unesc(c.tk);try{const rec=await IDB.get(tk),rows=rec&&rec.h&&rec.h.rows;
+  if(Array.isArray(rows)&&rows.length>1){c.hist=mkHist(rows.filter(x=>nn(x.c)).map(x=>({d:x.d,c:+x.c,v:nn(x.v)?+x.v:null})))}
+  else if(CLOUDON()&&SESS&&await fresh()){const at=localStorage.getItem("pbs-scanat")||"";const r=await fetch(CLOUD.url+"/rest/v1/user_scan_rows?select=hist&user_id=eq."+encodeURIComponent(SESS.uid)+"&tk=eq."+encodeURIComponent(tk),{headers:{apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token}});if(r.ok){const j=await r.json();c.hist=unpackH(j[0]&&j[0].hist)}}}catch(e){}c.histDone=true;c.histBusy=false}
+let SCANPUSHING=false;
+async function scanSave(){if(!DATA||!DATA.length)return;let p,list;try{p=scanPack();list=DATA.map(packC)}catch(e){return}SCANMETA=null;try{localStorage.setItem("pbs-scanat",p.at)}catch(e){}IDB.set("__lastscan",{meta:p,list});if(CLOUDON()&&SESS)scanPush(p,list,DATA)}
+async function scanPush(p,list,src){if(SCANPUSHING)return;SCANPUSHING=true;const H=()=>({apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token,"content-type":"application/json"});
+ try{const hmap={};(src||[]).forEach(c=>{hmap[unesc(c.tk)]=c});
+  for(let i=0;i<list.length;i+=40){if(!await fresh())throw new Error("signed out");const rows=list.slice(i,i+40).map(o=>({user_id:SESS.uid,tk:o.tk,scan_at:p.at,data:o,hist:hmap[o.tk]?packH(hmap[o.tk]):null}));
+   let r=null;for(let t=0;t<3;t++){r=await fetch(CLOUD.url+"/rest/v1/user_scan_rows",{method:"POST",headers:{...H(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)}).catch(()=>null);if(r&&r.ok)break;await sleep(1500)}
+   if(!r||!r.ok)throw new Error("upload stopped at "+i+" of "+list.length)}
+  await fetch(CLOUD.url+"/rest/v1/user_scan_rows?user_id=eq."+encodeURIComponent(SESS.uid)+"&scan_at=neq."+encodeURIComponent(p.at),{method:"DELETE",headers:H()}).catch(()=>{});
+  const r=await fetch(CLOUD.url+"/rest/v1/user_scans",{method:"POST",headers:{...H(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:SESS.uid,at:p.at,data:p})});if(!r.ok)throw new Error(String(r.status))}
+ catch(e){CMSG="Couldn’t save the scan to your account ("+String(e&&e.message||e).slice(0,80)+")."}finally{SCANPUSHING=false}}
+async function scanPull(){if(!CLOUDON()||!SESS||SCANNING||SCANPUSHING)return;try{if(!await fresh())return;const h={apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token},uid=encodeURIComponent(SESS.uid);
+ const r=await fetch(CLOUD.url+"/rest/v1/user_scans?user_id=eq."+uid+"&select=at,data",{headers:h});if(!r.ok)return;const row=(await r.json())[0],local=localStorage.getItem("pbs-scanat")||"";
+ if(!row){if(local){const s=await IDB.get("__lastscan");if(s&&s.meta&&s.list){const byTk={};(DATA||[]).forEach(c=>byTk[unesc(c.tk)]=c);scanPush(s.meta,s.list,Object.values(byTk))}}return}
+ if(!(Date.parse(row.at)>(local?Date.parse(local):0)))return;const list=[];
+ for(let off=0;off<10000;off+=500){const r2=await fetch(CLOUD.url+"/rest/v1/user_scan_rows?select=data&user_id=eq."+uid+"&scan_at=eq."+encodeURIComponent(row.data&&row.data.at||row.at)+"&order=tk&limit=500&offset="+off,{headers:h});if(!r2.ok)return;const j=await r2.json();j.forEach(x=>list.push(x.data));if(j.length<500)break}
+ if(SCANNING||!list.length)return;if(restoreScan(row.data,list,"Synced from your account.")){try{localStorage.setItem("pbs-scanat",String(row.at))}catch(e){}IDB.set("__lastscan",{meta:row.data,list})}}catch(e){}}
+IDB.get("__lastscan").then(s=>{if(s&&s.meta&&Array.isArray(s.list)&&!DATA&&!SCANNING)restoreScan(s.meta,s.list,"")}).catch(()=>{});
 /* Standalone Mac app (Safari engine): backups, restores, links and error notes go through the app's own bridge */
 function NATIVE(){return!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bf)}
 if(NATIVE()){const post=m=>{try{window.webkit.messageHandlers.bf.postMessage(m)}catch(e){}};window.__bfFile=t=>restoreTxt(String(t));window.__bfDone=m=>say(String(m));
