@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WLhJhzGAUn3uYKMcqtvFkVxT3rK6fpaZ8Q+vRPa8c98='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X/Z+F/5Rr0Mfi+hbdWSKZOncyYvXdfc6+Girx0PxnSU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -376,8 +376,8 @@ let LARGE=false;const CTX={};const capMin=()=>+(LARGE?S.p.lgmin:S.p.mcmin),capMa
 const HARD=[
  {id:"mcmin",s:"market cap minimum",l:"Market cap at least ($M)",t:c=>nn(c.mc)?c.mc*1000>=capMin():null},
  {id:"mcmax",s:"market cap maximum",l:"Market cap at most ($M)",t:c=>nn(c.mc)?c.mc*1000<=capMax():null},
- {id:"pxmin",s:"share price minimum",l:"Share price at least ($)",t:c=>nn(c.px)?c.px>=S.p.pxmin:null},
- {id:"pxmax",s:"share price maximum",l:"Share price at most ($)",t:c=>nn(c.px)?c.px<=S.p.pxmax:null},
+ {id:"pxmin",s:"share price minimum",l:"Share price at least ($)",t:c=>{const v=nn(c._pxReal)?c._pxReal:c.px;return nn(v)?v>=S.p.pxmin:null}},
+ {id:"pxmax",s:"share price maximum",l:"Share price at most ($)",t:c=>{const v=nn(c._pxReal)?c._pxReal:c.px;return nn(v)?v<=S.p.pxmax:null}},
  {id:"vol",s:"average volume",l:"30-day average volume at least (M shares)",t:c=>nn(c.av)?c.av>=S.p.vol:null},
  {id:"dvol",s:"5-day average volume",l:"5-day average volume at least (M shares, last 5 completed sessions)",t:c=>{const v=nn(c.dv)?c.dv:(S.src||"demo")!=="live"?c.cv:null;return nn(v)?v>=S.p.dvol:null}},
  {id:"rev",s:"commercial revenue",l:"Meaningful real commercial revenue",t:c=>isB(c.conc)?!c.conc:null},
@@ -712,7 +712,7 @@ async function lookup(q){{const mm=String(q||"").trim().toUpperCase().replace(/^
  finally{LOOKBUSY=false;render();window.scrollTo(0,0)}}
 function lookHTML(){if(!LOOK.length&&!LOOKMSG)return"";const W=weights();
  return`<section class="look"><div class="lkh"><h3 class="sec">Looked up</h3>${LOOK.length?`<button class="lnk" data-unlook="*">Clear</button>`:""}</div>${LOOKMSG?`<p class="status" role="status">${esc(LOOKMSG)}</p>`:""}${LOOK.map(c=>{c.m.score=score(c,W);const inScan=DATA&&DATA.includes(c),N=DATA?DATA.length:0,rk=DATA?DATA.filter(d=>d!==c&&d.m.score>c.m.score).length+1:null,f=failedReqs(c);
-  if(c._asOf){const T=c._then||{},ch=nn(T.now)&&nn(T.px)?pct((T.now/T.px-1)*100):"n/a";return`<p class="note lkn"><b>Past-date test: ${E(c.tk)} as of ${esc(c._asOf)}</b>, using only data available then. ${f.length?`Your rules would have left it out: ${E(f.join(", "))}.`:"It would have passed every rule that could be checked then."} Score ${Math.round(c.m.score)}${c.m.trap&&c.m.trap.pen?` after a ${c.m.trap.pen}-point value trap penalty`:""}. Since then: $${f1(T.px,2)} → ${nn(T.now)?"$"+f1(T.now,2):"n/a"} (${ch}). <button class="lnk" data-unlook="${c.tk}">Close</button></p>`+card(c,-1)}return`<p class="note lkn">${inScan?`${E(c.tk)} is in your latest scan.`:`Looked up separately, so it isn’t part of your scan ranking${f.length?` (outside your rules: ${E(f.join(", "))})`:""}.`} ${rk?`By score it would rank #${rk} of ${inScan?N:N+1}.`:"Run a scan to see where it would rank."}${!inScan?` Peer valuations compare it with ${N?"companies in your latest scan":"nothing yet, since there’s no scan loaded"}.`:""} <button class="lnk" data-unlook="${c.tk}">Close</button></p>`+card(c,-1)}).join("")}</section>`}
+  if(c._asOf){const T=c._then||{},ch=nn(T.now)&&nn(T.px)?pct((T.now/T.px-1)*100):"n/a";return`<p class="note lkn"><b>Past-date test: ${E(c.tk)} as of ${esc(c._asOf)}</b>, using only data available then. ${f.length?`Your rules would have left it out: ${E(f.join(", "))}.`:"It would have passed every rule that could be checked then."} Score ${Math.round(c.m.score)}${c.m.trap&&c.m.trap.pen?` after a ${c.m.trap.pen}-point value trap penalty`:""}. ${nn(c._pxReal)?`It traded at $${f1(c._pxReal,2)} then (split-adjusted $${f1(T.px,2)}). `:""}Since then: $${f1(T.px,2)} → ${nn(T.now)?"$"+f1(T.now,2):"n/a"} (${ch}). <button class="lnk" data-unlook="${c.tk}">Close</button></p>`+card(c,-1)}return`<p class="note lkn">${inScan?`${E(c.tk)} is in your latest scan.`:`Looked up separately, so it isn’t part of your scan ranking${f.length?` (outside your rules: ${E(f.join(", "))})`:""}.`} ${rk?`By score it would rank #${rk} of ${inScan?N:N+1}.`:"Run a scan to see where it would rank."}${!inScan?` Peer valuations compare it with ${N?"companies in your latest scan":"nothing yet, since there’s no scan loaded"}.`:""} <button class="lnk" data-unlook="${c.tk}">Close</button></p>`+card(c,-1)}).join("")}</section>`}
 /* ---------- TRADES (percent-based paper trading) ---------- */
 const TG=[["app","App pick","App picks"],["ai","AI pick","AI picks"],["me","My pick","My picks"],["lg","Large pick","Large picks"]],gOf=x=>TG.some(g=>g[0]===x.g)?x.g:"me",gL=g=>(TG.find(x=>x[0]===g)||TG[2])[1];
 /* Saved and restored trades are checked field by field, so a damaged or tampered file can't inject code or break the page */
@@ -986,9 +986,9 @@ function trapRisk(c){const m=c.m||{},why=[];let tot=0,bad=0;const add=(have,hit,
  return{lvl,pen,risk,cheap:why.length?cheap:[],why:why.length?why:["no warning signs"]}}
 /* ---------- PAST-DATE TEST: score a ticker using only data that existed on a past date (type “MU 2025-05-15” in Look up) ---------- */
 const asOfRows=(a,d,lag)=>Array.isArray(a)?a.filter(x=>{if(!x||!x.date)return false;const fd=x.filingDate||x.fillingDate||x.acceptedDate;return fd?String(fd).slice(0,10)<=d:ymd(Date.parse(x.date)+lag*DAY)<=d}).sort((p,q)=>p.date<q.date?1:-1):a;
-async function pastF(s,d,now){const q=asOfRows(await ok("income-statement",{...s,period:"quarter",limit:40}),d,45);let inc;
+async function pastF(s,d,now){const q=asOfRows(await ok("income-statement",{...s,period:"quarter",limit:80}),d,45);let inc;
  if(Array.isArray(q)&&q.length>=5)inc={q:true,rows:q.slice(0,8)};else{const a=asOfRows(await ok("income-statement",{...s,limit:10}),d,90);inc=a==null?null:{q:false,rows:a.slice(0,3)}}
- const [cf,bs,gl,gh]=await Promise.all([ok("cash-flow-statement",{...s,limit:10}),ok("balance-sheet-statement",{...s,period:"quarter",limit:40}),ok("grades",{...s,limit:1000}),ok("grades-historical",{...s,limit:1000})]);
+ const [cf,bs,gl,gh]=await Promise.all([ok("cash-flow-statement",{...s,limit:25}),ok("balance-sheet-statement",{...s,period:"quarter",limit:80}),ok("grades",{...s,limit:1000}),ok("grades-historical",{...s,limit:1000})]);
  const g0=Array.isArray(gh)?gh.filter(x=>x&&x.date&&x.date<=d).sort((p,q2)=>p.date<q2.date?1:-1)[0]:null,cf2=asOfRows(cf,d,90),bs2=asOfRows(bs,d,45);FETCHED+=6;
  return{v:4,at:now,ttl:0,inc,cf:cf2?cf2.slice(0,1):null,bs:bs2?bs2.slice(0,1):null,pt:null,est:null,inst:null,
   gr:g0?[{strongBuy:nm(g0.analystRatingsStrongBuy),buy:nm(g0.analystRatingsBuy),hold:nm(g0.analystRatingsHold),sell:nm(g0.analystRatingsSell),strongSell:nm(g0.analystRatingsStrongSell)}]:null,
@@ -998,11 +998,12 @@ async function lookupPast(sym,d){if(NEEDAPP()||(S.src||"demo")!=="live"||!(S.key
  try{const pr=await J("profile",{symbol:sym}),p0=Array.isArray(pr)?pr[0]:null;if(!p0||!p0.symbol){LOOKMSG=`No company found for ${sym}.`;return}
   const h=await ok("historical-price-eod/full",{symbol:sym,from:ymd(Date.parse(d)-12*DAY),to:d}),rows=(Array.isArray(h)?h:(h&&h.historical)||[]).filter(x=>x&&x.date&&x.date<=d).sort((a,b)=>a.date<b.date?1:-1),r0=rows[0];
   if(!r0){LOOKMSG=`No price for ${sym} on or before ${d}.`;return}const D=r0.date,px=nm(r0.close??r0.price);
-  const qs=asOfRows(await ok("income-statement",{symbol:sym,period:"quarter",limit:40}),D,45),sh=qs&&qs[0]?(nm(qs[0].weightedAverageShsOutDil)||nm(qs[0].weightedAverageShsOut)):null;
+  let pxReal=null;try{const hn=await ok("historical-price-eod/non-split-adjusted",{symbol:sym,from:ymd(Date.parse(D)-12*DAY),to:D}),a=(Array.isArray(hn)?hn:(hn&&hn.historical)||[]).filter(x=>x&&x.date&&x.date<=D).sort((x,y)=>x.date<y.date?1:-1)[0];pxReal=a?nm(a.adjClose??a.close):null}catch(e){}
+  const qs=asOfRows(await ok("income-statement",{symbol:sym,period:"quarter",limit:80}),D,45),sh=qs&&qs[0]?(nm(qs[0].weightedAverageShsOutDil)||nm(qs[0].weightedAverageShsOut)):null;
   const c=await one({symbol:p0.symbol,companyName:p0.companyName,sector:p0.sector,industry:p0.industry,price:px,volume:nm(r0.volume),marketCap:sh&&px?sh*px:null},true,D);
   if(!c){LOOKMSG=`FMP didn’t return enough data to test ${sym} on ${D}.`;return}
   let sd={};try{sd=await sectorETFs(D)}catch(e){}const top=Object.entries(sd).sort((a,b)=>b[1].m3-a[1].m3).slice(0,3).map(x=>x[0]);c._lead=top.length?top.includes(unesc(c.sec)):null;c._secAsOf=sd[unesc(c.sec)]||null;
-  c._asOf=D;valueAll([c],[c]);if(c.hist)c.hist.full=true;
+  c._asOf=D;if(nn(pxReal)&&Math.abs(pxReal/px-1)>.02){c._pxReal=pxReal;c.miss.push(`Prices, volumes and share counts here are adjusted for later stock splits. It actually traded at $${f1(pxReal,2)} that day, which is what the share price rule uses`)}valueAll([c],[c]);if(c.hist)c.hist.full=true;
   c.miss.push("Past-date test: analyst estimates, price targets, institutional data, options and news aren’t available as they stood then, so they’re left out instead of taken from today");
   if(!sh)c.miss.push("Market cap on that date unavailable (share count missing)");
   const q=await quote(sym);c._then={px,now:q?q.px:null};c.look=true;enrich(c);LOOK=[c,...LOOK.filter(x=>x.tk+(x._asOf||"")!==c.tk+D)].slice(0,3);LOOKMSG=""}
