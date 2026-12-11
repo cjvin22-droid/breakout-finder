@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-TX7Sl4C+AsUhfK6AXvYJSpNv3NJjJvs7+nq5Dke3b8s='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7sbpscvmApcwYr7SajyZAhhy28RnWyCat81znle7WVE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -372,7 +372,7 @@ const Provider={get name(){return S.src==="live"?"Financial Modeling Prep"+((S.m
 let LEAD=Object.entries(SECTORS).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
 const hasVal=c=>nn(c.bear)&&nn(c.base)&&nn(c.bull)&&!["placeholder","pending","none"].includes(c.scenKind);
 const nn=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(+v),isB=v=>typeof v==="boolean";
-let LARGE=false,ACCEL=true;const CTX={};const capMin=()=>+(LARGE?S.p.lgmin:S.p.mcmin),capMax=()=>+(LARGE?S.p.lgmax:S.p.mcmax);
+let LARGE=false,ACCEL=false;const CTX={};const capMin=()=>+(LARGE?S.p.lgmin:S.p.mcmin),capMax=()=>+(LARGE?S.p.lgmax:S.p.mcmax);
 const HARD=[
  {id:"mcmin",s:"market cap minimum",l:"Market cap at least ($M)",t:c=>nn(c.mc)?c.mc*1000>=capMin():null},
  {id:"mcmax",s:"market cap maximum",l:"Market cap at most ($M)",t:c=>nn(c.mc)?c.mc*1000<=capMax():null},
