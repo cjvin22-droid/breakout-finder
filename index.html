@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-X/Z+F/5Rr0Mfi+hbdWSKZOncyYvXdfc6+Girx0PxnSU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SxfXN8KUz65i/KGlzXdVX8VshBGSv/ubetRd0ctD/Fc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -968,8 +968,8 @@ function vtTxt(v){const t=(v.cheap&&v.cheap.length?"Looks "+v.cheap.join(" and "
 function trapRisk(c){const m=c.m||{},why=[];let tot=0,bad=0;const add=(have,hit,w,txt)=>{if(!have)return;tot+=w;if(hit){bad+=w;why.push(txt)}};
  const g=nn(c.rg1y)?c.rg1y:c.rg;
  add(nn(g),g<0,2,`revenue falling (${pct(g)})`);
- add(nn(c.eg),c.eg<-10,1.5,`operating income falling (${pct(c.eg)})`);
- add(nn(c.opm),c.opm<-2,1,`operating margin down ${f1(-c.opm)} pts`);
+ const coreOk=!(nn(g)&&g<-3)&&!(nn(c.gm)&&c.gm<-2),oneOff=coreOk&&((nn(c.eg)&&c.eg<-10)||(nn(c.opm)&&c.opm<-2));
+ if(!oneOff){add(nn(c.eg),c.eg<-10,1.5,`operating income falling (${pct(c.eg)})`);add(nn(c.opm),c.opm<-2,1,`operating margin down ${f1(-c.opm)} pts`)}
  add(nn(c.gm),c.gm<-2,1,`gross margin down ${f1(-c.gm)} pts`);
  add(nn(c.fcf),c.fcf<0,1,"negative free cash flow");
  add(nn(c.de),c.de>1.5,.5,`heavy debt (debt to equity ${f1(c.de,2)})`);
