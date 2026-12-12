@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7sbpscvmApcwYr7SajyZAhhy28RnWyCat81znle7WVE='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-J7hTHihOnqU55FLWZKc0Z/y9eflp1EkTTijt1CyLqNc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -343,6 +343,7 @@ async function live2(){if(NEEDAPP())throw new Error(IN_APP()?"Live data needs fu
  const q={isActivelyTrading:true,isEtf:false,isFund:false,limit:10000};if(S.on.mcmin)q.marketCapMoreThan=capMin()*1e6;if(S.on.mcmax)q.marketCapLowerThan=capMax()*1e6;if(S.on.pxmin&&+S.p.pxmin>0)q.priceMoreThan=+S.p.pxmin;if(S.on.pxmax&&!LARGE&&+S.p.pxmax>0)q.priceLowerThan=+S.p.pxmax;
  const seen=new Set(),U=[];for(const ex of["NASDAQ","NYSE","AMEX"]){let l;try{l=await J("company-screener",{...q,exchange:ex})}catch(e){if(e.status===401||e instanceof TypeError)throw e;throw new Error("FMP’s screener didn’t respond ("+e.message+"). Check that your plan includes it.")}
   (l||[]).forEach(x=>{if(x&&x.symbol&&!seen.has(x.symbol)&&!/[.\-^]/.test(x.symbol)){seen.add(x.symbol);U.push(x)}})}
+ let APPX=0;if(S.on.apparel!==false)for(let i=U.length-1;i>=0;i--)if(isApparel(U[i].industry)){U.splice(i,1);APPX++}
  if(!U.length)throw new Error("FMP returned no companies for your rules. Loosen a rule and try again.");
  if(QUICK){const all=U.length,s2=[...U].sort((a,b)=>(+b.marketCap||0)-(+a.marketCap||0)),stp=Math.max(1,Math.floor(s2.length/25));U.length=0;s2.filter((x,i)=>i%stp===0).slice(0,25).forEach(x=>U.push(x));SCANNOTE=`Quick test scan: ${U.length} of ${all} companies, spread across company sizes. With so few companies, peer valuations will often show insufficient comparable data. Run a full scan for real results.`}
  const res=[],t0=Date.now(),B=8;let lastShow=0;for(let i=0;i<U.length;i+=B){if(STOP){SCANNOTE=`Scan stopped early: ${res.length} of ${U.length} companies analyzed.`;break}
@@ -361,7 +362,7 @@ async function live2(){if(NEEDAPP())throw new Error(IN_APP()?"Live data needs fu
  for(let i=0;i<top.length;i+=5)await Promise.all(top.slice(i,i+5).map(async c=>{const nw=await ok("news/stock",{symbols:c.tk,limit:5});c.news=nw===null?null:(Array.isArray(nw)?nw:[]).filter(x=>x.title).slice(0,5).map(x=>({d:Math.max(0,Math.round((Date.now()-new Date(x.publishedDate))/864e5))||0,t:x.title,u:x.url,src:x.publisher||x.site}))}));
  PROG="Checking repeat candidates for new evidence…";show(res);await repeatNews(res);
  if((S.mkey||"").trim()){const bt=(()=>{const RK=rankedOf(res);return RK.q.concat(RK.r)})().filter(c=>c.opt&&!c.opt.none&&c.opt.contracts&&!c.opt.avg).slice(0,20);for(let i=0;i<bt.length;i++){if(STOP)break;PROG=`Building options history for the top picks: ${i+1} of ${bt.length}…`;if(i%5===0)show(res);await backfillCalls(bt[i])}}
- res.forEach(enrich);if(!QUICK)recordPicks(res);if(S.full){S.full=false;try{saveS()}catch(e){}build()}PROG="";SCANNOTE=(SCANNOTE+(SKIPV?` ${SKIPV} ${SKIPV===1?"company":"companies"} in your market cap range ${SKIPV===1?"was":"were"} left out early for a 30-day average volume under half your minimum.`:"")+` ${FETCHED} data calls this scan, ${((Date.now()-t0)/60000).toFixed(1)} min.`).trim();return res}
+ res.forEach(enrich);if(!QUICK)recordPicks(res);if(S.full){S.full=false;try{saveS()}catch(e){}build()}PROG="";SCANNOTE=(SCANNOTE+(APPX?` ${APPX} clothing, footwear and apparel ${APPX===1?"brand was":"brands were"} left out before the scan.`:"")+(SKIPV?` ${SKIPV} ${SKIPV===1?"company":"companies"} in your market cap range ${SKIPV===1?"was":"were"} left out early for a 30-day average volume under half your minimum.`:"")+` ${FETCHED} data calls this scan, ${((Date.now()-t0)/60000).toFixed(1)} min.`).trim();return res}
 async function live(){try{return await live2()}catch(e){if(e instanceof TypeError)throw new Error("The browser couldn’t reach the data provider. Check your connection, or try another browser. If it keeps failing, the browser may be blocking the request and the app needs a small server in between.");if(e.status===401)throw new Error("FMP rejected the key. Check that you pasted it correctly.");throw e}}
 const Provider={get name(){return S.src==="live"?"Financial Modeling Prep"+((S.mkey||"").trim()?" and Massive":"")+" (live data)":"Demo data (fictional companies)"},async fetchUniverse(){if(S.src==="live")return live();
  Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);Object.assign(SECTORS,SEC0);LEAD=Object.entries(SECTORS).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);SECLBL="3-month";SCANNOTE="";
@@ -372,7 +373,7 @@ const Provider={get name(){return S.src==="live"?"Financial Modeling Prep"+((S.m
 let LEAD=Object.entries(SECTORS).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]);
 const hasVal=c=>nn(c.bear)&&nn(c.base)&&nn(c.bull)&&!["placeholder","pending","none"].includes(c.scenKind);
 const nn=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(+v),isB=v=>typeof v==="boolean";
-let LARGE=false,ACCEL=false;const CTX={};const capMin=()=>+(LARGE?S.p.lgmin:S.p.mcmin),capMax=()=>+(LARGE?S.p.lgmax:S.p.mcmax);
+let LARGE=false,ACCEL=false;const CTX={};const isApparel=x=>/^apparel\b/i.test(String(x||"").trim());const capMin=()=>+(LARGE?S.p.lgmin:S.p.mcmin),capMax=()=>+(LARGE?S.p.lgmax:S.p.mcmax);
 const HARD=[
  {id:"mcmin",s:"market cap minimum",l:"Market cap at least ($M)",t:c=>nn(c.mc)?c.mc*1000>=capMin():null},
  {id:"mcmax",s:"market cap maximum",l:"Market cap at most ($M)",t:c=>nn(c.mc)?c.mc*1000<=capMax():null},
@@ -389,6 +390,7 @@ const HARD=[
  {id:"dil",s:"dilution",l:"No extreme dilution (share count growth under %)",t:c=>nn(c.dil)?c.dil<S.p.dil:null},
  {id:"weak",s:"financial weakness",l:"No extremely weak financial condition",t:c=>nn(c.fcf)&&nn(c.de)?!(c.fcf<0&&c.de>1.2):null},
  {id:"fad",s:"fad business",l:"No fashion or fad-driven businesses",t:c=>isB(c.fad)?!c.fad:null},
+ {id:"apparel",s:"clothing brand",l:"No clothing, footwear or apparel brands (fad-driven; left out before the scan starts)",t:c=>c.ind==null||c.ind===""?null:!isApparel(c.ind)},
  {id:"trap",s:"value trap",l:"No obvious value traps",t:c=>isB(c.trap)?!c.trap:null},
  {id:"win",s:"established winner",l:"No established winners with nothing left unrecognized",t:c=>isB(c.win)?!c.win:null},
  {id:"rep",s:"repeat candidate",l:"No repeat candidates without new evidence",t:c=>c.rep===true?false:c.repPending?(repVerified(c)?true:null):true},
@@ -463,7 +465,7 @@ function unverified(c){return HARD.filter(r=>S.on[r.id]&&!QUAL.has(r.id)&&ruleSt
 function pendingQ(c){const q=HARD.filter(r=>S.on[r.id]&&QUAL.has(r.id)&&ruleState(r,c)===null).map(r=>r.s),a=aiFor(c);if(!a)q.push("structural thesis");else if(a.verdict!=="supports")q.push("structural thesis (AI: "+(a.verdict||"not confirmed")+")");return q}
 const CONF="CONFIRMED SCREEN PASS",QPASS="QUANTITATIVE PASS / QUALITATIVE RESEARCH PENDING",RESC="RESEARCH CANDIDATE / INCOMPLETE EVIDENCE",clsOf=c=>!passes(c)||unverified(c).length?RESC:pendingQ(c).length?QPASS:CONF;
 const CLS={[CONF]:["Confirmed screen pass","pos"],[QPASS]:["Quantitative pass, research pending",""],[RESC]:["Needs more data","wrn"]};
-const LIQ=["mcmin","mcmax","pxmin","pxmax","vol","dvol"],fullyQ=c=>clsOf(c)===CONF,liqOK=c=>LIQ.every(id=>{const r=HARD.find(x=>x.id===id);return!r||!S.on[id]||ruleState(r,c)===true}),failedReqs=c=>HARD.filter(r=>S.on[r.id]&&ruleState(r,c)===false).map(r=>r.s);
+const LIQ=["mcmin","mcmax","pxmin","pxmax","vol","dvol","apparel"],fullyQ=c=>clsOf(c)===CONF,liqOK=c=>LIQ.every(id=>{const r=HARD.find(x=>x.id===id);return!r||!S.on[id]||ruleState(r,c)===true}),failedReqs=c=>HARD.filter(r=>S.on[r.id]&&ruleState(r,c)===false).map(r=>r.s);
 function rankedOf(arr){const W=weights();arr.forEach(c=>c.m.score=score(c,W));return{q:arr.filter(fullyQ).sort((a,b)=>b.m.score-a.m.score),r:arr.filter(c=>!fullyQ(c)&&liqOK(c)).map(c=>(c._nf=failedReqs(c).length,c)).sort((a,b)=>a._nf-b._nf||(a.rep===true)-(b.rep===true)||b.m.score-a.m.score)}}
 let RN=5,MYC={};try{MYC=JSON.parse(localStorage.getItem("pbs-myconf"))||{}}catch(e){}
 let VIEW="all",COPYMSG="",COPYFALL="";
