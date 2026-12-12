@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-OonxN5zsGQoFyPT8SU499QiRfFX1f7oPvtNLDY1iXis='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-cLukwzJqYhmxcVYTR77VbQlvnt59BfxyxG0x0P++3hI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -402,8 +402,8 @@ const FAC=[
  {id:"health",l:"Financial health, preferring positive free cash flow"},{id:"unrec",l:"Unrecognized upside: low recognition, growth not priced in (data plus AI research)"},{id:"inst",l:"Institutional accumulation and ownership changes"},{id:"revs",l:"Earnings and revenue estimate revisions"}];
 const VTR={id:"vtrap",l:"Value trap penalty (most points taken off)"};
 const ALR=[{id:"vola",l:"Volume alerts at 1.5x, 2x and 3x average"},{id:"calla",l:"Call volume alerts at 2x and 3x average"},{id:"star",l:"STAR for average volume above 5M shares"}];
-const defaults=()=>({on:{...Object.fromEntries([...HARD,...FAC,...ALR].map(x=>[x.id,true])),vtrap:true},p:{mcmin:300,mcmax:10000,vol:1,fwd:25,dil:15,analyst:15,sector:5,volume:5,options:5,cpm:250,autoN:5,dvol:1,fwdy:15,minrev:50,gcap:200,conlow:25,pxmin:15,pxmax:200,vtrap:15,lgmin:10000,lgmax:150000},src:"demo",key:"",mkey:""});
-let S=defaults();try{const v=JSON.parse(localStorage.getItem("pbs-rules"));if(v&&v.on)S=v}catch(e){}{const D=defaults();S.on={...D.on,...S.on};S.p={...D.p,...S.p};if(!S.pxm2){S.on.pxmax=true;S.p.pxmax=200;S.pxm2=1}if(!S.pxm3){if(+S.p.pxmin===5)S.p.pxmin=15;S.pxm3=1}}
+const defaults=()=>({on:{...Object.fromEntries([...HARD,...FAC,...ALR].map(x=>[x.id,true])),vtrap:true},p:{mcmin:300,mcmax:10000,vol:1,fwd:25,dil:15,analyst:5,sector:5,volume:5,options:5,cpm:250,autoN:5,dvol:1,fwdy:15,minrev:50,gcap:200,conlow:25,pxmin:15,pxmax:200,vtrap:15,lgmin:10000,lgmax:150000},src:"demo",key:"",mkey:""});
+let S=defaults();try{const v=JSON.parse(localStorage.getItem("pbs-rules"));if(v&&v.on)S=v}catch(e){}{const D=defaults();S.on={...D.on,...S.on};S.p={...D.p,...S.p};if(!S.pxm2){S.on.pxmax=true;S.p.pxmax=200;S.pxm2=1}if(!S.pxm3){if(+S.p.pxmin===5)S.p.pxmin=15;S.pxm3=1}if(!S.an5){if(+S.p.analyst===15)S.p.analyst=5;S.an5=1}}
 
 /* ---------- KEY LOCK (optional): keys stored encrypted with a password (PBKDF2 + AES-GCM) ---------- */
 let VK=null,SEALQ=Promise.resolve(),LOCKMSG="",AKOK=false;
@@ -440,7 +440,7 @@ function build(){$("#filters").innerHTML=srcBlock()+`<details open><summary>Must
 $("#filters").addEventListener("input",e=>{const t=e.target;
  if(t.dataset.on)S.on[t.dataset.on]=t.checked;else if(t.dataset.p){S.p[t.dataset.p]=+t.value;if(VSET.some(x=>x.id===t.dataset.p)&&(DATA||[]).some(c=>c._val||c._bk)){valueAll(DATA);DATA.forEach(enrich);if(LOOK.length){const lo=LOOK.filter(c=>!DATA.includes(c));if(lo.length){valueAll(lo,DATA.filter(d=>!lo.some(x=>x.tk===d.tk)).concat(lo));lo.forEach(enrich)}}}}else if(t.dataset.s)S[t.dataset.s]=t.value;
  try{saveS()}catch(e){}render()});
-$("#reset").onclick=()=>{const D=defaults(),keep={};["src","key","mkey","akey","aweb","aion","autoai","rprompt","enc","pxm2","pxm3"].forEach(k=>{if(k in S)keep[k]=S[k]});D.p.cpm=S.p.cpm??D.p.cpm;D.p.autoN=S.p.autoN??D.p.autoN;S={...D,...keep};try{saveS()}catch(e){}build();render();const k=$("#kt");if(k)k.innerHTML=`<div class="kt ok"><b>✓</b> All filters reset to their defaults. Your keys, data source, AI and prompt settings were kept.</div>`};
+$("#reset").onclick=()=>{const D=defaults(),keep={};["src","key","mkey","akey","aweb","aion","autoai","rprompt","enc","pxm2","pxm3","an5"].forEach(k=>{if(k in S)keep[k]=S[k]});D.p.cpm=S.p.cpm??D.p.cpm;D.p.autoN=S.p.autoN??D.p.autoN;S={...D,...keep};try{saveS()}catch(e){}build();render();const k=$("#kt");if(k)k.innerHTML=`<div class="kt ok"><b>✓</b> All filters reset to their defaults. Your keys, data source, AI and prompt settings were kept.</div>`};
 
 function enrich(c){const m={},a=c.an;m.rv=nn(c.av)&&c.av>0&&nn(c.cv)?c.cv/c.av:null;m.bd=nn(c.bear)?Math.abs((c.bear/c.px-1)*100):null;m.bu=nn(c.base)?(c.base/c.px-1)*100:null;m.ul=nn(c.bull)?(c.bull/c.px-1)*100:null;
  const usable=hasVal(c)&&c.bear<c.px&&m.bd>0;m.rr=usable?m.bu/m.bd:null;m.rrb=usable?m.ul/m.bd:null;
@@ -613,7 +613,7 @@ function render(){if(TAB==="t"){renderT();return}setTimeout(()=>{try{document.qu
  h+=qual.length?`<h3 class="sec">Meets every requirement (${qual.length})</h3>`+qual.map(card).join(""):"";
  if(showR.length)h+=`<h3 class="sec">Research candidates</h3><p class="note">Fewer than five companies meet every requirement, so these are the highest-ranked others that meet the market cap and liquidity requirements. Each one failed or couldn’t verify at least one other requirement, listed on its card. They are not confirmed opportunities. They’re ordered by fewest failed requirements first, then by score, and previously identified companies without new evidence are ranked lower.</p>`+showR.map((c,i)=>card(c,qual.length+i)).join("")+(rc.length>RN?`<button data-more>Show 5 more research candidates</button>`:"");
  if(!list.length)h+=`<div class="empty"><b>NO QUALIFYING CANDIDATE</b><br>No company meets every requirement, and none meet the market cap and liquidity requirements to list as a research candidate.</div>`;
- h+=`<p class="foot">Ranking weights in use: ${Object.entries(W).map(([k,v])=>FAC.find(x=>x.id===k).l.replace(/ \(.*/,"")+" "+v.toFixed(0)+"%").join(", ")||"none"}. For information only, not investment advice. Only the analyst weight (15%) comes from your scanner rules, and sector leadership is meant to be modest. The other weights are placeholders. ${S.src==="live"?"Live data comes from your FMP key. Scenarios use analyst price targets, and anything the data can’t supply is listed under missing information.":"Demo flags such as fad, value trap and weak finances, and the price charts, are sample data."} Live data must supply them.</p>`;
+ h+=`<p class="foot">Ranking weights in use: ${Object.entries(W).map(([k,v])=>FAC.find(x=>x.id===k).l.replace(/ \(.*/,"")+" "+v.toFixed(0)+"%").join(", ")||"none"}. For information only, not investment advice. The analyst weight started at 15% in your scanner rules and was lowered to 5% after a hindsight test (2021–2025) found higher-rated stocks did no better. Sector leadership is meant to be modest. The other weights are placeholders. ${S.src==="live"?"Live data comes from your FMP key. Scenarios use analyst price targets, and anything the data can’t supply is listed under missing information.":"Demo flags such as fad, value trap and weak finances, and the price charts, are sample data."} Live data must supply them.</p>`;
  $("#out").innerHTML=h}
 
 $("#run").onclick=async()=>{const b=$("#run");if(!SCANNING&&S.src==="live")notePrep();AUTOTOK++;RN=5;if(!SCANNING)setBadge(true);if(SCANNING){STOP=true;b.textContent="Stopping…";return}SCANNING=true;STOP=false;b.textContent=S.src==="live"?"Stop scan":"Scanning…";if(S.src!=="live")b.disabled=true;
@@ -853,7 +853,7 @@ function mergePacks(c,l){c=c&&typeof c==="object"?c:{};const o={...l,...c},A=cle
 function cleanRules(v){if(!v||typeof v!=="object"||!v.on||typeof v.on!=="object")return null;const D=defaults(),o={on:{},p:{}};
  for(const k in D.on)if(typeof v.on[k]==="boolean")o.on[k]=v.on[k];for(const k in D.p){const n=Number(v.p&&v.p[k]);if(Number.isFinite(n))o.p[k]=n}
  o.src=v.src==="live"?"live":"demo";["aion","aweb","autoai","full"].forEach(k=>{if(typeof v[k]==="boolean")o[k]=v[k]});if(typeof v.rprompt==="string")o.rprompt=v.rprompt.slice(0,20000);
- ["pxm2","pxm3"].forEach(k=>{if(v[k])o[k]=1});return o}
+ ["pxm2","pxm3","an5"].forEach(k=>{if(v[k])o[k]=1});return o}
 function applyPack(p){if(!p||typeof p!=="object")return;APPLYING=true;try{for(const k of SYNCK){let v=p[k];if(typeof v!=="string"||v.length>4e6)continue;
   if(k==="pbs-keylock"){const ce=cleanEnc(pj(v,null));v=ce?JSON.stringify(ce):"null"}
   if(k==="pbs-acctkeys"){const ce=cleanAK(pj(v,null));v=ce?JSON.stringify(ce):"null"}
