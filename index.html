@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jeeJVcMcXodJoKSeUYyufwru4tOtOmM6wjS2PtI/lYU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-znJgSZmeAsvtsRgLdTwL/AxnJTNTJ6cZ5G56bBZ15po='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -929,7 +929,7 @@ window.addEventListener("storage",e=>{try{if(e.storageArea!==localStorage)return
 /* ---------- ACCOUNT AND SYNC: your own login (Supabase). Trades, watchlist, settings and research history sync to every device you sign in on. API keys never leave this device ---------- */
 const CLOUD={url:"https://odvzjanzyleeacdihngw.supabase.co",anon:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9kdnpqYW56eWxlZWFjZGlobmd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjgxODcsImV4cCI6MjExMjUwNDE4N30.VRM4p80_fz8ATfREYbBXaTbLnZ2uHgpCjHBZAR-7u3k"};
 const CLOUDON=()=>!!(CLOUD.url&&CLOUD.anon)&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CLOUD.url)&&!(window.claude&&window.claude.use);
-const SYNCK=["pbs-trades","pbs-watch","pbs-rules","pbs-myconf","pbs-trf","pbs-ai","pbs-picks","pbs-revs","pbs-callhist","pbs-rankhist","pbs-rankhistL","pbs-rnd","pbs-lines"],NOKEY=["key","mkey","akey","enc"];SYNCK.push("pbs-keylock","pbs-acctkeys");
+const SYNCK=["pbs-trades","pbs-watch","pbs-rules","pbs-myconf","pbs-trf","pbs-ai","pbs-picks","pbs-revs","pbs-callhist","pbs-rankhist","pbs-rankhistL","pbs-rnd","pbs-lines"],NOKEY=["key","mkey","akey","enc"];SYNCK.push("pbs-keylock","pbs-acctkeys","pbs-swing");
 const cleanEnc=v=>{if(!v||typeof v!=="object")return null;const b=x=>typeof x==="string"&&/^[A-Za-z0-9+/=]{8,8000}$/.test(x),it=+v.it;return b(v.salt)&&b(v.iv)&&b(v.ct)&&it>=100000&&it<=5e6?{v:1,salt:v.salt,iv:v.iv,ct:v.ct,it}:null};
 let SESS=null,APPLYING=false,CQT=null,CBUSY=false,CPEND=false,CSTATE="",CMSG="",CLAST=0,ACMODE="in";
 try{const v=JSON.parse(localStorage.getItem("pbs-session"));if(v&&typeof v.refresh_token==="string"&&typeof v.uid==="string")SESS=v}catch(e){}
@@ -944,35 +944,44 @@ async function rest(method,body){if(!await fresh())throw new Error("Not signed i
  if(r.status===401){SESS.exp=0;throw new Error("Sign-in needs refreshing")}if(!r.ok)throw new Error("The sync service returned "+r.status);return method==="GET"?r.json():null}
 function localPack(){const o={};SYNCK.forEach(k=>{let v=null;try{v=localStorage.getItem(k)}catch(e){}if(v==null)return;if(k==="pbs-rules"){try{const r=JSON.parse(v);NOKEY.forEach(x=>delete r[x]);o[k]=JSON.stringify(r)}catch(e){}}else o[k]=v});return o}
 const pj=(x,d)=>{try{const v=JSON.parse(x);return v==null?d:v}catch(e){return d}},objU=(a,b)=>JSON.stringify({...(pj(b,{})||{}),...(pj(a,{})||{})});
+/* Swing scans: the newest one wins on every device. Synced text is stripped of markup characters and rows with missing prices are dropped. */
+const swAt=p=>{const w=cleanSW(pj(p&&p["pbs-swing"],null));return w&&w.at<=Date.now()+864e5?w.at:0};
+function cleanSW(v){if(!v||typeof v!=="object"||!Array.isArray(v.rows)||!Number.isFinite(v.at))return null;
+ const cl=(x,d)=>typeof x==="string"?x.replace(/[<>"`]/g,"").slice(0,200):typeof x==="number"?(Number.isFinite(x)?x:null):typeof x==="boolean"?x:!x||typeof x!=="object"||d>5?null:Array.isArray(x)?x.slice(0,2000).map(y=>cl(y,d+1)):Object.fromEntries(Object.entries(x).filter(e=>/^[A-Za-z0-9_]{1,20}$/.test(e[0])).slice(0,80).map(e=>[e[0],cl(e[1],d+1)])),o=cl(v,0),F=Number.isFinite;
+ o.rows=o.rows.filter(r=>r&&/^[A-Z0-9]{1,10}$/.test(r.tk)&&["Retesting","Bouncing","Breaking out"].includes(r.st)&&F(r.px)&&F(r.ph)&&r.lv&&["stop","sp","tp1","tp2","str"].every(k=>F(r.lv[k]))&&r.ch&&Array.isArray(r.ch.c)&&r.ch.c.every(F));if(!F(o.got))o.got=o.rows.length;if(!F(o.n))o.n=o.got;return o}
 function mergePacks(c,l){c=c&&typeof c==="object"?c:{};const o={...l,...c},A=cleanTR(pj(c["pbs-trades"],null)),B=cleanTR(pj(l["pbs-trades"],null)),shut=new Set([...A.closed,...B.closed].map(t=>t.id)),seen=new Set(),open=[],closed=[];
  [...A.closed,...B.closed].forEach(t=>{if(!seen.has(t.id)){seen.add(t.id);closed.push(t)}});[...A.open,...B.open].forEach(t=>{if(!seen.has(t.id)&&!shut.has(t.id)){seen.add(t.id);open.push(t)}});
  closed.sort((a,b)=>(b.d1||0)-(a.d1||0));o["pbs-trades"]=JSON.stringify({open,closed});o["pbs-watch"]=JSON.stringify(cleanWL([...pj(c["pbs-watch"],[]),...pj(l["pbs-watch"],[])]));
- ["pbs-myconf","pbs-ai","pbs-picks","pbs-revs","pbs-callhist","pbs-rankhist","pbs-rankhistL"].forEach(k=>{if(c[k]||l[k])o[k]=objU(c[k],l[k])});{const ka=pj(c["pbs-acctkeys"],null),kb=pj(l["pbs-acctkeys"],null);if(kb&&kb.at&&(!ka||!ka.at||String(kb.at)>String(ka.at)))o["pbs-acctkeys"]=l["pbs-acctkeys"]}if(c["pbs-rnd"]||l["pbs-rnd"])o["pbs-rnd"]=rndMerge(c["pbs-rnd"],l["pbs-rnd"]);if(c["pbs-lines"]||l["pbs-lines"])o["pbs-lines"]=lnMerge(c["pbs-lines"],l["pbs-lines"]);delete o._rev;return o}
+ ["pbs-myconf","pbs-ai","pbs-picks","pbs-revs","pbs-callhist","pbs-rankhist","pbs-rankhistL"].forEach(k=>{if(c[k]||l[k])o[k]=objU(c[k],l[k])});{const ka=pj(c["pbs-acctkeys"],null),kb=pj(l["pbs-acctkeys"],null);if(kb&&kb.at&&(!ka||!ka.at||String(kb.at)>String(ka.at)))o["pbs-acctkeys"]=l["pbs-acctkeys"]}if(c["pbs-rnd"]||l["pbs-rnd"])o["pbs-rnd"]=rndMerge(c["pbs-rnd"],l["pbs-rnd"]);if(c["pbs-lines"]||l["pbs-lines"])o["pbs-lines"]=lnMerge(c["pbs-lines"],l["pbs-lines"]);if(swAt(l)>swAt(c))o["pbs-swing"]=l["pbs-swing"];delete o._rev;return o}
 /* Settings from the account are rebuilt from plain numbers, on/off switches and known choices, so nothing in them can become page code */
 function cleanRules(v){if(!v||typeof v!=="object"||!v.on||typeof v.on!=="object")return null;const D=defaults(),o={on:{},p:{}};
  for(const k in D.on)if(typeof v.on[k]==="boolean")o.on[k]=v.on[k];for(const k in D.p){const n=Number(v.p&&v.p[k]);if(Number.isFinite(n))o.p[k]=n}
  o.src=v.src==="live"?"live":"demo";["aion","aweb","autoai","full"].forEach(k=>{if(typeof v[k]==="boolean")o[k]=v[k]});if(typeof v.rprompt==="string")o.rprompt=v.rprompt.slice(0,20000);
  ["pxm2","pxm3","an5","rv0","bt1","bt2","bt3"].forEach(k=>{if(v[k])o[k]=1});return o}
 function applyPack(p){if(!p||typeof p!=="object")return;APPLYING=true;try{for(const k of SYNCK){let v=p[k];if(typeof v!=="string"||v.length>4e6)continue;
+  if(k==="pbs-swing"){if(swAt(p)<=swAt(localPack()))continue;const w=cleanSW(pj(v,null));if(!w)continue;v=JSON.stringify(w)}
   if(k==="pbs-keylock"){const ce=cleanEnc(pj(v,null));v=ce?JSON.stringify(ce):"null"}
   if(k==="pbs-acctkeys"){const ce=cleanAK(pj(v,null));v=ce?JSON.stringify(ce):"null"}
   if(k==="pbs-rules"){const r=cleanRules(pj(v,null));if(!r)continue;const cur=pj(localStorage.getItem("pbs-rules"),{})||{};["pxm2","pxm3","an5","rv0","bt1","bt2","bt3"].forEach(x=>{if(cur[x])r[x]=1});if(cur.bt1){["pmom","egr"].forEach(x=>{if(!(x in r.p)&&cur.p&&Number.isFinite(+cur.p[x]))r.p[x]=+cur.p[x];if(!(x in r.on)&&cur.on&&typeof cur.on[x]==="boolean")r.on[x]=cur.on[x]})}NOKEY.forEach(x=>{if(x in cur)r[x]=cur[x];else delete r[x]});v=JSON.stringify(r)}
   try{localStorage.setItem(k,v)}catch(e){}}}finally{APPLYING=false}reloadState()}
-function reloadState(){TR=cleanTR(pj(localStorage.getItem(TRK),null));WL=cleanWL(pj(localStorage.getItem("pbs-watch"),[]));MYC=pj(localStorage.getItem("pbs-myconf"),{})||{};AI=pj(localStorage.getItem(AIK),{})||{};PICKS=pj(localStorage.getItem(PKK),{})||{};REVS=pj(localStorage.getItem(RVK),{})||{};OHIST=pj(localStorage.getItem(OH),{})||{};
+function reloadState(){TR=cleanTR(pj(localStorage.getItem(TRK),null));WL=cleanWL(pj(localStorage.getItem("pbs-watch"),[]));MYC=pj(localStorage.getItem("pbs-myconf"),{})||{};AI=pj(localStorage.getItem(AIK),{})||{};PICKS=pj(localStorage.getItem(PKK),{})||{};REVS=pj(localStorage.getItem(RVK),{})||{};OHIST=pj(localStorage.getItem(OH),{})||{};{const w=pj(localStorage.getItem(SWK),null);if(w&&Array.isArray(w.rows)&&(!SW||w.at>SW.at))SW=w}
  const v=pj(localStorage.getItem("pbs-rules"),null);if(v&&v.on){const D=defaults(),keep={key:S.key,mkey:S.mkey,akey:S.akey};S={...v,...keep};if(!v.enc)delete S.enc;S.on={...D.on,...S.on};S.p={...D.p,...S.p}}
  TRF=localStorage.getItem("pbs-trf")||"all";if(TRF!=="all"&&!TG.some(g=>g[0]===TRF))TRF="all";
  {const kl=cleanEnc(pj(localStorage.getItem("pbs-keylock"),null)),plain=!S.enc&&(S.key||S.mkey||S.akey);if(kl&&!plain&&(!S.enc||S.enc.ct!==kl.ct)){S.enc=kl;VK=null;LASTPT=null;S.key=S.mkey=S.akey="";LOCKMSG="Your keys arrived from your account, locked. Enter your password to unlock them on this device.";APPLYING=true;try{localStorage.setItem("pbs-rules",JSON.stringify(plainS()))}catch(e){}APPLYING=false}}trCnt();cnt();build();setBadge();if(DATA)DATA.forEach(enrich);render();acctKeysApply()}
 const newRev=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),markRev=()=>{const m=localStorage.getItem("pbs-syncmark")||"";return SESS&&m.startsWith(SESS.uid+"|")?m.slice(SESS.uid.length+1):null},setMark=r=>{try{localStorage.setItem("pbs-syncmark",SESS.uid+"|"+r)}catch(e){}};
 async function push(p){const rev=newRev();await rest("POST",{user_id:SESS.uid,data:{...p,_rev:rev},updated_at:new Date().toISOString()});setMark(rev)}
+/* Remembers unsent changes, so closing the app or losing the connection before a sync cannot drop them */
+const dirty=on=>{try{if(on)localStorage.setItem("pbs-dirty",SESS.uid);else localStorage.removeItem("pbs-dirty")}catch(e){}},isDirty=()=>{try{return!!SESS&&localStorage.getItem("pbs-dirty")===SESS.uid}catch(e){return false}};
 async function syncNow(){if(!CLOUDON()||!SESS||CBUSY)return;CBUSY=true;acctUI();
- try{const rows=await rest("GET"),row=Array.isArray(rows)?rows[0]:null,c=row&&row.data&&typeof row.data==="object"?row.data:null,known=markRev();
+ try{const rows=await rest("GET"),row=Array.isArray(rows)?rows[0]:null,c=row&&row.data&&typeof row.data==="object"?row.data:null,known=markRev();if(isDirty())CPEND=true;const wasP=CPEND;
   if(!c)await push(localPack());                                        // first device: upload what's here
-  else if(known===null){const m=mergePacks(c,localPack());applyPack(m);await push(m)}   // a device signing in for the first time: combine both
-  else if(CPEND){const m=c._rev===known?localPack():mergePacks(c,localPack());if(c._rev!==known)applyPack(m);CPEND=false;await push(m)}   // send this device's changes
+  else if(known===null){const m=mergePacks(c,localPack());applyPack(m);CPEND=false;await push(m);if(!CPEND)dirty(false)}   // a device signing in for the first time: combine both
+  else if(CPEND){const m=c._rev===known?localPack():mergePacks(c,localPack());if(c._rev!==known)applyPack(m);CPEND=false;try{await push(m)}catch(e){CPEND=true;throw e}if(!CPEND)dirty(false)}   // send this device's changes
   else if(c._rev!==known){applyPack(c);setMark(c._rev)}               // take changes made on another device
+  if(c&&known!==null&&!wasP){const L=localPack(),la=swAt(L),ca=swAt(c);if(ca>la)applyPack({"pbs-swing":c["pbs-swing"]});else if(la>ca)await push({...c,"pbs-swing":L["pbs-swing"]})}   // swing scans: newest wins, everything else untouched
   CSTATE="ok";CMSG="";CLAST=Date.now();scanPull()}
  catch(e){CSTATE=SESS?"err":"";CMSG=String(e&&e.message||e).slice(0,160)}finally{CBUSY=false;acctUI();if(CPEND&&CSTATE==="ok")cloudQueue()}}
-function cloudQueue(){if(!CLOUDON()||!SESS)return;CPEND=true;clearTimeout(CQT);CQT=setTimeout(syncNow,1500)}
+function cloudQueue(){if(!CLOUDON()||!SESS)return;CPEND=true;dirty(true);clearTimeout(CQT);CQT=setTimeout(syncNow,1500)}
 try{const _set3=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){_set3.call(this,k,v);try{if(this===localStorage&&!APPLYING&&SYNCK.includes(k))cloudQueue();if(this===localStorage&&!APPLYING&&k==="pbs-rules")acctSealSoon()}catch(e){}}}catch(e){}
 function acctUI(){const b=$("#acct"),bar=$("#acbar");if(!b)return;const on=CLOUDON();b.hidden=!on;if(!on){if(bar)bar.hidden=true;return}
  if(!SESS){b.className="";b.textContent="Sign in";b.title="Sign in to sync your trades";b.removeAttribute("aria-label")}else{const st=CBUSY?"busy":CSTATE==="err"?"err":"ok",msg=st==="busy"?"syncing":st==="err"?"sync problem, tap for details":"synced";b.className="av "+st;b.textContent=(SESS.email||"?").trim().charAt(0).toUpperCase();b.title="Signed in as "+SESS.email+" ("+msg+")";b.setAttribute("aria-label","Account, "+msg)}
@@ -1037,7 +1046,7 @@ function unpackC(o){if(!o||typeof o!=="object")return null;const tk=cleanTk(o.tk
  if(o._val&&typeof o._val==="object"){const v=numO(o._val,["ttm","mc","sh","ps","yrs","cum","cagr"]),e=o._val.e;if(nn(v.ttm)&&nn(v.ps)&&nn(v.sh)&&e&&typeof e==="object"&&typeof e.d==="string"&&nm(e.ra)>0)c._val={...v,ok23:o._val.ok23===true,e:{d:e.d.slice(0,10),...numO(e,["ra","rl","rh","ea","el","eh","n"])}}}
  c.hist=null;c.lazyHist=true;return enrich(c)}
 function scanPack(){const at=new Date().toISOString();return{v:2,at,stamp:STAMP,n:DATA.length,lead:LEAD.slice(0,3),sectors:{...SECTORS},secdet:SECDET,seclbl:SECLBL,note:SCANNOTE,src:Provider.name,spyt:SPYT}}
-function restoreMeta(p){SPYT=p.spyt&&typeof p.spyt==="object"&&nm(p.spyt.px)!==null&&nm(p.spyt.ma)!==null?{d:String(p.spyt.d||"").slice(0,10),px:nm(p.spyt.px),ma:nm(p.spyt.ma),on:p.spyt.on===true}:null;Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);if(p.sectors&&typeof p.sectors==="object")for(const k in p.sectors){const v=nm(p.sectors[k]);if(v!==null)SECTORS[String(k).slice(0,60)]=v}
+function restoreMeta(p){SPYT=p.spyt&&typeof p.spyt==="object"&&nm(p.spyt.px)!==null&&nm(p.spyt.ma)!==null?{d:String(p.spyt.d||"").slice(0,10),px:nm(p.spyt.px),ma:nm(p.spyt.ma),ma50:nm(p.spyt.ma50),m1:nm(p.spyt.m1),m3:nm(p.spyt.m3),on:p.spyt.on===true}:null;Object.keys(SECTORS).forEach(k=>delete SECTORS[k]);if(p.sectors&&typeof p.sectors==="object")for(const k in p.sectors){const v=nm(p.sectors[k]);if(v!==null)SECTORS[String(k).slice(0,60)]=v}
  SECDET={};if(p.secdet&&typeof p.secdet==="object")for(const k in p.secdet){const x=p.secdet[k];if(x&&typeof x==="object")SECDET[String(k).slice(0,60)]={...numO(x,["m1","m3","m6"]),etf:String(x.etf||"").slice(0,8)}}
  LEAD=(Array.isArray(p.lead)?p.lead:[]).slice(0,3).map(x=>String(x).slice(0,60));SECLBL=String(p.seclbl||"3-month").slice(0,40);STAMP=String(p.stamp||"").slice(0,40)}
 function restoreScan(p,list,from){if(!p||typeof p!=="object"||!Array.isArray(list))return false;const L=list.slice(0,6000).map(unpackC).filter(Boolean);if(!L.length)return false;
@@ -1046,20 +1055,20 @@ function restoreScan(p,list,from){if(!p||typeof p!=="object"||!Array.isArray(lis
 async function histLoad(c){if(c.hist||c.histBusy)return;c.histBusy=true;const tk=unesc(c.tk);try{const rec=await IDB.get(tk),rows=rec&&rec.h&&rec.h.rows;
   if(Array.isArray(rows)&&rows.length>1){c.hist=mkHist(rows.filter(x=>nn(x.c)).map(x=>({d:x.d,c:+x.c,v:nn(x.v)?+x.v:null})))}
   else if(CLOUDON()&&SESS&&await fresh()){const at=localStorage.getItem("pbs-scanat")||"";const r=await fetch(CLOUD.url+"/rest/v1/user_scan_rows?select=hist&user_id=eq."+encodeURIComponent(SESS.uid)+"&tk=eq."+encodeURIComponent(tk)+"&limit=1",{headers:{apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token}});if(r.ok){const j=await r.json();c.hist=unpackH(j[0]&&j[0].hist)}}}catch(e){}c.histDone=true;c.histBusy=false}
-let SCANPUSHING=false;
+let SCANPUSHING=false,SCANRE="";
 const SKIND=()=>LARGE?"large":"main",SKEY=k=>k==="large"?"__lastscanL":"__lastscan",SAT=k=>k==="large"?"pbs-scanatL":"pbs-scanat",CAT=k=>k==="large"?"pbs-cacheatL":"pbs-cacheat";
 async function scanSave(){if(!DATA||!DATA.length)return;const k=SKIND();let p,list;try{p=scanPack();list=DATA.map(packC)}catch(e){return}SCANMETA=null;try{localStorage.setItem(SAT(k),p.at);localStorage.setItem(CAT(k),p.at)}catch(e){}IDB.set(SKEY(k),{meta:p,list});if(CLOUDON()&&SESS)scanPush(p,list,DATA,k)}
 async function scanPush(p,list,src,kind){kind=kind==="large"?"large":"main";if(SCANPUSHING)return;SCANPUSHING=true;const H=()=>({apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token,"content-type":"application/json"});
- try{const hmap={};(src||[]).forEach(c=>{hmap[unesc(c.tk)]=c});
-  for(let i=0;i<list.length;i+=40){if(!await fresh())throw new Error("signed out");const rows=list.slice(i,i+40).map(o=>({user_id:SESS.uid,kind,tk:o.tk,scan_at:p.at,data:o,hist:hmap[o.tk]?packH(hmap[o.tk]):null,raw:hmap[o.tk]&&hmap[o.tk]._raw||null}));
+ try{const hmap={};(src||[]).forEach(c=>{hmap[unesc(c.tk)]=c});const hOf=async tk=>{const c=hmap[tk];if(c&&c.hist)return packH(c);const e=await IDB.get(tk),w=e&&e.h&&e.h.rows;return Array.isArray(w)&&w.length>1?packH({hist:mkHist(w.filter(x=>nn(x.c)).map(x=>({d:x.d,c:+x.c,v:nn(x.v)?+x.v:null})))}):null};
+  for(let i=0;i<list.length;i+=40){if(!await fresh())throw new Error("signed out");const rows=await Promise.all(list.slice(i,i+40).map(async o=>({user_id:SESS.uid,kind,tk:o.tk,scan_at:p.at,data:o,hist:await hOf(o.tk).catch(()=>null),raw:hmap[o.tk]&&hmap[o.tk]._raw||null})));
    let r=null;for(let t=0;t<3;t++){r=await fetch(CLOUD.url+"/rest/v1/user_scan_rows",{method:"POST",headers:{...H(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)}).catch(()=>null);if(r&&r.ok)break;await sleep(1500)}
    if(!r||!r.ok)throw new Error("upload stopped at "+i+" of "+list.length)}
   await fetch(CLOUD.url+"/rest/v1/user_scan_rows?user_id=eq."+encodeURIComponent(SESS.uid)+"&kind=eq."+kind+"&scan_at=neq."+encodeURIComponent(p.at),{method:"DELETE",headers:H()}).catch(()=>{});
   const r=await fetch(CLOUD.url+"/rest/v1/user_scans",{method:"POST",headers:{...H(),Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({user_id:SESS.uid,kind,at:p.at,data:p})});if(!r.ok)throw new Error(String(r.status))}
- catch(e){CMSG="Couldn’t save the scan to your account ("+String(e&&e.message||e).slice(0,80)+")."}finally{SCANPUSHING=false}}
+ catch(e){setTimeout(()=>{SCANRE=""},6e5);CMSG="Couldn’t save the scan to your account ("+String(e&&e.message||e).slice(0,80)+")."}finally{SCANPUSHING=false}}
 async function scanPull(){if(!CLOUDON()||!SESS||SCANNING||SCANPUSHING)return;const k=SKIND();try{if(!await fresh())return;const h={apikey:CLOUD.anon,Authorization:"Bearer "+SESS.access_token},uid=encodeURIComponent(SESS.uid);
  const r=await fetch(CLOUD.url+"/rest/v1/user_scans?user_id=eq."+uid+"&kind=eq."+k+"&select=at,data",{headers:h});if(!r.ok)return;const row=(await r.json())[0],local=localStorage.getItem(SAT(k))||"";
- if(!row){if(local){const s=await IDB.get(SKEY(k));if(s&&s.meta&&s.list&&SKIND()===k){const byTk={};(DATA||[]).forEach(c=>byTk[unesc(c.tk)]=c);scanPush(s.meta,s.list,Object.values(byTk),k)}}return}
+ if(!row||Date.parse(local)>Date.parse(row.at)){if(local&&SCANRE!==k+local){SCANRE=k+local;const s=await IDB.get(SKEY(k));if(s&&s.meta&&s.list&&SKIND()===k&&(!row||s.meta.at===local)){const byTk={};(DATA||[]).forEach(c=>byTk[unesc(c.tk)]=c);scanPush(s.meta,s.list,Object.values(byTk),k)}}return}
  if(!(Date.parse(row.at)>(local?Date.parse(local):0)))return;const list=[];
  for(let off=0;off<10000;off+=500){const r2=await fetch(CLOUD.url+"/rest/v1/user_scan_rows?select=data&user_id=eq."+uid+"&kind=eq."+k+"&scan_at=eq."+encodeURIComponent(row.data&&row.data.at||row.at)+"&order=tk&limit=500&offset="+off,{headers:h});if(!r2.ok)return;const j=await r2.json();j.forEach(x=>list.push(x.data));if(j.length<500)break}
  if(SCANNING||!list.length||SKIND()!==k)return;if(restoreScan(row.data,list,"Synced from your account.")){try{localStorage.setItem(SAT(k),String(row.at))}catch(e){}IDB.set(SKEY(k),{meta:row.data,list})}}catch(e){}}
