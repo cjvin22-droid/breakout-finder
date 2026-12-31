@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-f08tmOiv/kAdCD4anw0uvlqb+w6Nyw1EBFXn0M4ANbs='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Ck70lVNaskGASfKS38S3ybzIztAEUnqNpkpvXupA2YI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co https://financialmodelingprep.com https://api.massive.com https://api.polygon.io https://api.anthropic.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; media-src 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Breakout Finder">
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#ffffff" media="(max-width:640px)"><meta name="theme-color" content="#0a0b0c">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="app-build" content="2026123103"><title>Breakout Finder</title><script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications"]}</script><meta name="claude:search" content="A stock screener app that scans US-listed companies against configurable must-have rules and ranks them with a weighted score. It has scan results, a watchlist, percent-based paper trading and a ticker lookup, with price charts and bear, base and bull valuations. Similar to a stock scanner or breakout screener.">
+<meta name="app-build" content="2026123104"><title>Breakout Finder</title><script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access","notifications"]}</script><meta name="claude:search" content="A stock screener app that scans US-listed companies against configurable must-have rules and ranks them with a weighted score. It has scan results, a watchlist, percent-based paper trading and a ticker lookup, with price charts and bear, base and bull valuations. Similar to a stock scanner or breakout screener.">
 <script src="lightweight-charts.standalone.production.js"></script><link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -663,24 +663,25 @@ function svg(c,k){if((k==="w"||k==="m")&&(S.src||"demo")!=="live"&&c.hist&&!(c.i
  const chs=(d,pc)=>`${d<0?"-":"+"}$${Math.abs(d).toFixed(2)} (${pc<0?"":"+"}${pc.toFixed(2)}%)`;
  return`<div class="rh" data-last="${last}" data-chg="${esc(chs(chg,ch))}" data-lab="${esc(lab)}" data-up="${up?1:0}"><div class="rhp">$${f1(last,2)}</div><div class="rhc" style="color:${col}">${chs(chg,ch)} <span>${esc(lab)}</span></div></div>
  <svg viewBox="0 0 ${W} ${H}" class="pc" role="img" aria-label="Price chart, ${esc(lab)}: ${chs(chg,ch)}" data-tk="${c.tk}" data-rg="${R[0]}" data-i="${ih?1:0}" data-s0="${s0}" data-n="${n}" data-y0="${y0}" data-y1="${y1}" style="--lc:${col}">${vb}<line x1="${PL}" x2="${W-PR}" y1="${f(Y(first))}" y2="${f(Y(first))}" class="bl"/>${CHO.ma200&&!ih?ma(200):""}${CHO.ma50&&!ih?ma(50):""}<path d="${path}" class="ln"/>${sc}<circle cx="${f(X(N-1))}" cy="${f(Y(last))}" r="4" class="ed"/><g class="hv" style="display:none"><line class="hl" y1="${PT-4}" y2="${VT+VH}"/><text class="hdt" y="${PT-8}" text-anchor="middle"></text><circle r="5" class="hd"/></g><rect class="ov" x="0" y="0" width="${W}" height="${H}" fill="transparent"/></svg>
- <div class="cs"><span>Low $${f1(lo,2)}</span><span>${ih?(R[0]==="w"?"15-minute prices":"Hourly prices"):(k==="w"||k==="m")&&c.intra&&c.intra[k]&&c.intra[k].none?"Daily closes (intraday prices unavailable on your plan)":(k==="w"||k==="m")&&(S.src||"demo")==="live"?"Loading detailed prices…":""}</span><span>High $${f1(hi,2)}</span></div>${outA.length||outB.length?`<div class="scx">${outA.length?outA.join(", ")+" "+(outA.length>1?"are":"is")+" above this range":""}${outA.length&&outB.length?"; ":""}${outB.length?outB.join(", ")+" "+(outB.length>1?"are":"is")+" below this range":""}.</div>`:""}`}
+ <div class="cs"><span>Low $${f1(lo,2)}</span><span>${ih?(R[0]==="w"?"15-minute prices":"Hourly prices"):(k==="w"||k==="m")&&c.intra&&c.intra[k]&&c.intra[k].none?"Daily closes (intraday prices unavailable on your plan)":(k==="w"||k==="m")&&!c._asOf&&(S.src||"demo")==="live"?"Loading detailed prices…":""}</span><span>High $${f1(hi,2)}</span></div>${outA.length||outB.length?`<div class="scx">${outA.length?outA.join(", ")+" "+(outA.length>1?"are":"is")+" above this range":""}${outA.length&&outB.length?"; ":""}${outB.length?outB.join(", ")+" "+(outB.length>1?"are":"is")+" below this range":""}.</div>`:""}`}
 async function loadIntra(c,k){c.intra=c.intra||{};if(c.intra[k]&&Date.now()-c.intra[k].at<15*60e3)return;const iv=k==="w"?"15min":"1hour",from=ymd(Date.now()-(k==="w"?9:33)*DAY),to=ymd(Date.now());let j=null;try{j=await J("historical-chart/"+iv,{symbol:c.tk,from,to})}catch(e){j=null}
- const rows=(Array.isArray(j)?j:[]).map(x=>({t:Date.parse(String(x.date||"").replace(" ","T")),c:nm(x.close),v:nm(x.volume)})).filter(x=>x.c!==null&&!isNaN(x.t)).sort((a,b)=>a.t-b.t);if(rows.length<5){c.intra[k]={none:true,at:Date.now()};return}
- const days=[...new Set(rows.map(r=>new Date(r.t).toDateString()))],keep=new Set(days.slice(k==="w"?-5:-22)),R=rows.filter(r=>keep.has(new Date(r.t).toDateString())),n=R.length,d=new Float64Array(n),cc=new Float32Array(n),v=new Float32Array(n);R.forEach((r,i)=>{d[i]=r.t;cc[i]=r.c;v[i]=r.v==null?NaN:r.v});c.intra[k]={d,c:cc,v,ms:true,at:Date.now()}}
+ const rows=(Array.isArray(j)?j:[]).map(x=>({t:Date.parse(String(x.date||"").replace(" ","T")),w:Date.parse(String(x.date||"").replace(" ","T")+"Z")/1000,o:nm(x.open),h:nm(x.high),l:nm(x.low),c:nm(x.close),v:nm(x.volume)})).filter(x=>x.c!==null&&!isNaN(x.t)).sort((a,b)=>a.t-b.t);if(rows.length<5){c.intra[k]={none:true,at:Date.now()};return}
+ const days=[...new Set(rows.map(r=>new Date(r.t).toDateString()))],keep=new Set(days.slice(k==="w"?-5:-22)),R=rows.filter(r=>keep.has(new Date(r.t).toDateString())),n=R.length,d=new Float64Array(n),cc=new Float32Array(n),v=new Float32Array(n);R.forEach((r,i)=>{d[i]=r.t;cc[i]=r.c;v[i]=r.v==null?NaN:r.v});c.intra[k]={d,c:cc,v,w:R.map(r=>r.w),o:R.map(r=>r.o),h:R.map(r=>r.h),l:R.map(r=>r.l),ms:true,at:Date.now()}}
 function demoIntra(c,k){const h=c.hist,D=k==="w"?5:22,P=k==="w"?26:7,N=h.c.length;if(N<D+1)return;const r=rng(c.tk.charCodeAt(0)*7+D),pts=[];
  for(let j=N-D;j<N;j++){const a=h.c[j-1],b=h.c[j],w=walk(r,P+1,.004);for(let q=1;q<=P;q++){const t=q/P;pts.push({t:(h.d[j]*DAYMS)+(14.5*3600e3)+(q-1)*(6.5*3600e3/P),c:(a+(b-a)*t)*Math.exp(w[q]),v:h.v[j]/P*(.5+r())})}}
  const n=pts.length,d=new Float64Array(n),cc=new Float32Array(n),v=new Float32Array(n);pts.forEach((p,i)=>{d[i]=p.t;cc[i]=p.c;v[i]=p.v});c.intra=c.intra||{};c.intra[k]={d,c:cc,v,ms:true,at:Date.now()}}
 function chartHover(e){const sv=e.target&&e.target.closest?e.target.closest("svg.pc"):null;if(LASTSV&&LASTSV!==sv){const g=LASTSV.querySelector(".hv");if(g)g.style.display="none";const hd=LASTSV.parentElement&&LASTSV.parentElement.querySelector(".rh");if(hd)rhSet(hd,null);LASTSV=null}
- if(!sv)return;const c=ALLC().find(x=>x.tk===sv.dataset.tk);if(!c||!c.hist)return;LASTSV=sv;const h=sv.dataset.i==="1"&&c.intra&&c.intra[sv.dataset.rg]?c.intra[sv.dataset.rg]:c.hist,W=640,PL=6,PR=6,PT=22,PH=170,s0=+sv.dataset.s0,n=+sv.dataset.n,y0=+sv.dataset.y0,y1=+sv.dataset.y1,r=sv.getBoundingClientRect(),xv=(e.clientX-r.left)*W/r.width;
+ if(!sv)return;const cb=sv.closest(".cv"),c=CFIND(sv.dataset.tk,cb&&cb.dataset.asof);if(!c||!c.hist)return;LASTSV=sv;const h=sv.dataset.i==="1"&&c.intra&&c.intra[sv.dataset.rg]?c.intra[sv.dataset.rg]:c.hist,W=640,PL=6,PR=6,PT=22,PH=170,s0=+sv.dataset.s0,n=+sv.dataset.n,y0=+sv.dataset.y0,y1=+sv.dataset.y1,r=sv.getBoundingClientRect(),xv=(e.clientX-r.left)*W/r.width;
  const i=Math.max(s0,Math.min(s0+n-1,Math.round(s0+(xv-PL)/(W-PL-PR)*(n-1)))),X=PL+(W-PL-PR)*(i-s0)/(n-1),Yv=PT+PH*(1-(h.c[i]-y0)/(y1-y0)),g=sv.querySelector(".hv");
  g.style.display="";const l=g.querySelector("line");l.setAttribute("x1",X);l.setAttribute("x2",X);const d=g.querySelector("circle");d.setAttribute("cx",X);d.setAttribute("cy",Yv);
  const t=g.querySelector("text");t.setAttribute("x",Math.max(60,Math.min(W-60,X)));t.textContent=(h.ms?new Date(h.d[i]).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):new Date(h.d[i]*DAYMS).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}))+(h.v[i]>0?" · vol "+f1(h.v[i]/1e6,2)+"M":"");
  const hd=sv.parentElement.querySelector(".rh");if(hd)rhSet(hd,{p:h.c[i],d:h.c[i]-h.c[s0],pc:(h.c[i]/h.c[s0]-1)*100})}
 function rhSet(hd,v){const p=hd.querySelector(".rhp"),c=hd.querySelector(".rhc");if(!v){p.textContent="$"+f1(+hd.dataset.last,2);c.style.color=hd.dataset.up==="1"?UPC:DNC;c.textContent=hd.dataset.chg+" ";const s=document.createElement("span");s.textContent=hd.dataset.lab;c.append(s);return}
  p.textContent="$"+f1(v.p,2);c.style.color=v.d>=0?UPC:DNC;c.textContent=`${v.d<0?"-":"+"}$${Math.abs(v.d).toFixed(2)} (${v.pc<0?"":"+"}${v.pc.toFixed(2)}%) `;const s=document.createElement("span");s.textContent="since start of range";c.append(s)}
-function chartBox(c){let k=RSEL[c.tk]||"y";if(!c.hist&&c.lazyHist&&!c.histBusy&&!c.histDone)setTimeout(()=>histLoad(c).then(redrawCharts),0);if(!RNG.some(x=>x[0]===k))k="y";if(!c._asOf&&(k==="w"||k==="m")&&(S.src||"demo")==="live"&&!(c.intra&&c.intra[k]))setTimeout(()=>loadIntra(c,k).then(redrawCharts),0);return`<div class="chart"><div class="cv" data-tk="${c.tk}">${svg(c,k)}</div><div class="seg rhs" role="group" aria-label="Chart range">${RNG.map(([x,l])=>`<button data-rg="${x}" data-tk="${c.tk}" aria-pressed="${x===k}">${({w:"1W",m:"1M",m3:"3M",y:"1Y",y2:"2Y",y3:"3Y",y5:"5Y",a:"ALL"})[x]}</button>`).join("")}</div><div class="cto">${[[CDK(),"Candles"],["vol","Volume"],["ma50","50-day average"],["ma200","200-day average"],["scen","Bear, base and bull prices"]].map(([x,l])=>`<label><input type="checkbox" data-cto="${x}" ${CHO[x]?"checked":""}>${l}</label>`).join("")}</div></div>`}
+const CFIND=(t,a)=>ALLC().find(x=>x.tk===t&&(x._asOf||"")===(a||""));
+function chartBox(c){let k=RSEL[c.tk]||"y";if(!c.hist&&c.lazyHist&&!c.histBusy&&!c.histDone)setTimeout(()=>histLoad(c).then(redrawCharts),0);if(!RNG.some(x=>x[0]===k))k="y";if(!c._asOf&&(k==="w"||k==="m")&&(S.src||"demo")==="live"&&!(c.intra&&c.intra[k]))setTimeout(()=>loadIntra(c,k).then(redrawCharts),0);return`<div class="chart"><div class="cv" data-tk="${c.tk}" data-asof="${esc(c._asOf||"")}">${svg(c,k)}</div><div class="seg rhs" role="group" aria-label="Chart range">${RNG.map(([x,l])=>`<button data-rg="${x}" data-tk="${c.tk}" aria-pressed="${x===k}">${({w:"1W",m:"1M",m3:"3M",y:"1Y",y2:"2Y",y3:"3Y",y5:"5Y",a:"ALL"})[x]}</button>`).join("")}</div><div class="cto">${[[CDK(),"Candles"],["vol","Volume"],["ma50","50-day average"],["ma200","200-day average"],["scen","Bear, base and bull prices"]].map(([x,l])=>`<label><input type="checkbox" data-cto="${x}" ${CHO[x]?"checked":""}>${l}</label>`).join("")}</div></div>`}
 function tabColor(box){const hd=box.querySelector(".rh"),col=hd&&hd.dataset.up==="1"?UPC:DNC;box.querySelectorAll(".rhs button").forEach(b=>b.style.color=b.getAttribute("aria-pressed")==="true"?col:"")}
-function redrawCharts(){document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll(".chart .cv").forEach(cv=>{const t=cv.dataset.tk,c=ALLC().find(x=>x.tk===t);if(c)cv.innerHTML=svg(c,RNG.some(x=>x[0]===RSEL[t])?RSEL[t]:"y")});document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll("[data-cto]").forEach(x=>x.checked=!!CHO[x.dataset.cto])}
+function redrawCharts(){document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll(".chart .cv").forEach(cv=>{const t=cv.dataset.tk,c=CFIND(t,cv.dataset.asof);if(c)cv.innerHTML=svg(c,RNG.some(x=>x[0]===RSEL[t])?RSEL[t]:"y")});document.querySelectorAll(".chart").forEach(tabColor);document.querySelectorAll("[data-cto]").forEach(x=>x.checked=!!CHO[x.dataset.cto])}
 function newsHtml(c){const n=c.news;return`<div class="news"><b>Recent news</b>`+(n&&n.length?`<ul>${n.map(x=>`<li><span>${new Date(Date.now()-x.d*864e5).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span>${x.t?(x.u&&/^https:/.test(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`:esc(x.t))+(x.src?` <i>(${esc(x.src)})</i>`:""):esc(c.name)+" "+x.h}</li>`).join("")}</ul>${n[0].t?"":`<p>Sample headlines for the demo companies.</p>`}`:`<p>News unavailable. That does not mean there is none.</p>`)+`</div>`}
 /* Insider trades (SEC Form 4, through FMP): shown on cards only, never part of the score. Loaded when a card is opened */
 const INS={},INSM=(()=>{const f=new Intl.DateTimeFormat("en-US",{month:"short"});return ym=>f.format(new Date(+ym.slice(0,4),+ym.slice(5)-1,15))})(),INSEL={};let INSALL=false;try{INSALL=localStorage.getItem("pbs-insall")==="1"}catch(e){}const insK=(tk,all=INSALL)=>all?tk+"|all":tk;
@@ -962,7 +963,7 @@ const lgNote=()=>LARGE?`<div class="status"><b>Large Caps</b>: the same rules fo
 function setTab(t){if(t==="l"||t==="r"){const L=t==="l";if(L!==LARGE&&SCANNING){say("A scan is running. Let it finish, or stop it, before switching between Regular Caps and Large Caps.");return}ctxSwap(L);t="r"}TAB=t;if((t!=="s"&&SWOPEN||t!=="i"&&NFOPEN)&&!LOOKBUSY)LOOKMSG="";if(!LOOKBUSY){const has=k=>LOOK.some(x=>x.tk===k);if(SWOPEN&&!has(SWOPEN))SWOPEN=LOOKMSG="";if(NFOPEN&&!has(NFOPEN))NFOPEN=LOOKMSG=""}$(".dock").hidden=t!=="r";[["r","#tabR"],["l","#tabL"],["i","#tabI"],["s","#tabS"],["w","#tabW"],["t","#tabT"]].forEach(([k,id])=>$(id).setAttribute("aria-selected",k==="r"?t==="r"&&!LARGE:k==="l"?t==="r"&&LARGE:t===k));if(t==="r"&&!DATA)$("#out").innerHTML=lookHTML()+tabSub()+lgNote()+READY;else render();if(t==="t")trRefresh();if(t==="t"||t==="w")try{earnCheck()}catch(e){}}
 $("#lk").addEventListener("submit",e=>{e.preventDefault();const q=$("#lkq").value;SWOPEN=NFOPEN="";if(TAB!=="r")setTab(LARGE?"l":"r");lookup(q);$("#lkq").value=""});$("#tabR").onclick=()=>setTab("r");$("#tabL").onclick=()=>setTab("l");$("#tabI").onclick=()=>setTab("i");$("#tabS").onclick=()=>setTab("s");$("#tabW").onclick=()=>setTab("w");$("#tabT").onclick=()=>setTab("t");trCnt();
 function cnt(){$("#wc").textContent=WL.length}cnt();
-$("#out").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){const t=g.dataset.tk,box=g.closest(".chart");RSEL[t]=g.dataset.rg;box.querySelectorAll("[data-rg]").forEach(x=>x.setAttribute("aria-pressed",x===g));const cc=ALLC().find(c=>c.tk===t);box.querySelector(".cv").innerHTML=svg(cc,g.dataset.rg);tabColor(box);if((g.dataset.rg==="w"||g.dataset.rg==="m")&&S.src==="live"&&cc&&!(cc.intra&&cc.intra[g.dataset.rg])){const rg=g.dataset.rg;loadIntra(cc,rg).then(()=>{if(RSEL[t]===rg&&box.isConnected){box.querySelector(".cv").innerHTML=svg(cc,rg);tabColor(box)}})}if(g.dataset.rg==="a"&&S.src==="live"&&cc&&cc.hist&&!cc.hist.full){box.querySelector(".cv").insertAdjacentHTML("beforeend",`<p class="note">Loading full price history…</p>`);loadAll(cc).then(()=>{if(RSEL[t]==="a"&&box.isConnected){box.querySelector(".cv").innerHTML=svg(cc,"a");tabColor(box)}})}return}const ul=e.target.closest("[data-unlook]");if(ul){const t=ul.dataset.unlook;LOOK=t==="*"?[]:LOOK.filter(x=>x.tk!==t);LOOKMSG="";render();return}const tb=e.target.closest("[data-trade],[data-sell],[data-trref],[data-trexp],[data-trimp],[data-trdel],[data-trf]");if(tb){trClick(tb);return}const b=e.target.closest("[data-save]");if(!b)return;const t=b.dataset.save,i=WL.indexOf(t);i>=0?WL.splice(i,1):WL.push(t);try{localStorage.setItem("pbs-watch",JSON.stringify(WL))}catch(x){}cnt();if(TAB==="w")renderW();else{b.textContent=i>=0?"☆":"★";b.setAttribute("aria-pressed",i<0)}});
+$("#out").addEventListener("click",e=>{const g=e.target.closest("[data-rg]");if(g){const t=g.dataset.tk,box=g.closest(".chart");RSEL[t]=g.dataset.rg;box.querySelectorAll("[data-rg]").forEach(x=>x.setAttribute("aria-pressed",x===g));const cc=CFIND(t,box.querySelector(".cv").dataset.asof);if(!cc)return;box.querySelector(".cv").innerHTML=svg(cc,g.dataset.rg);tabColor(box);if((g.dataset.rg==="w"||g.dataset.rg==="m")&&S.src==="live"&&cc&&!cc._asOf&&!(cc.intra&&cc.intra[g.dataset.rg])){const rg=g.dataset.rg;loadIntra(cc,rg).then(()=>{if(RSEL[t]===rg&&box.isConnected){box.querySelector(".cv").innerHTML=svg(cc,rg);tabColor(box)}})}if(g.dataset.rg==="a"&&S.src==="live"&&cc&&cc.hist&&!cc.hist.full){box.querySelector(".cv").insertAdjacentHTML("beforeend",`<p class="note">Loading full price history…</p>`);loadAll(cc).then(()=>{if(RSEL[t]==="a"&&box.isConnected){box.querySelector(".cv").innerHTML=svg(cc,"a");tabColor(box)}})}return}const ul=e.target.closest("[data-unlook]");if(ul){const t=ul.dataset.unlook;LOOK=t==="*"?[]:LOOK.filter(x=>x.tk!==t);LOOKMSG="";render();return}const tb=e.target.closest("[data-trade],[data-sell],[data-trref],[data-trexp],[data-trimp],[data-trdel],[data-trf]");if(tb){trClick(tb);return}const b=e.target.closest("[data-save]");if(!b)return;const t=b.dataset.save,i=WL.indexOf(t);i>=0?WL.splice(i,1):WL.push(t);try{localStorage.setItem("pbs-watch",JSON.stringify(WL))}catch(x){}cnt();if(TAB==="w")renderW();else{b.textContent=i>=0?"☆":"★";b.setAttribute("aria-pressed",i<0)}});
 const sh=$("#sheet"),openSheet=o=>{sh.hidden=!o;$("#fbtn").setAttribute("aria-expanded",o)};$("#fbtn").onclick=()=>openSheet(true);$("#done").onclick=$("#scrim").onclick=()=>openSheet(false);document.addEventListener("keydown",e=>{if(e.key==="Escape")openSheet(false);if(e.key==="Enter"&&e.target&&(e.target.id==="upw"||e.target.id==="lpw2")){e.preventDefault();const b=document.querySelector(e.target.id==="upw"?"[data-unlock]":"[data-lock]");if(b)b.click()}});
 /* ---------- DESKTOP APP SHELL: install offer, permission, icon, menus, notifications ---------- */
 function drawIcon(){const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");
@@ -1585,7 +1586,21 @@ function nfCopyText(n){const L=NF.rows.slice(0,n);return`You are helping me rese
 
 Search the web for every company. Start with the company’s own latest earnings release, its 10-Q, 10-K, 8-K, 20-F or 6-K filing, and the earnings call. Use news sites only to fill gaps. If you can’t search the web, tell me that first and don’t answer from memory.
 
-FOR EACH COMPANY, WORK THROUGH THESE STEPS
+HOW TO WORK
+Do 5 companies per answer, in list order. After each group of 5, stop and ask me to say “continue”, unless that was the last group. If you run out of room sooner, stop after a complete company, ask me to say “continue”, and pick up there. Do every check on every company, and don’t shorten the checks to go faster. Do the research yourself in this chat, without helper agents. Don’t rank anything until every company is done.
+
+CHECK THESE FIRST FOR EVERY COMPANY
+
+A. Buyout. Search the ticker plus “acquisition”, “merger” and “takeover”, going back at least 18 months. This is about the company BEING bought, not buying another company. Use one flag:
+   - BUYOUT RUMORED: credible news reports in the last 90 days, but no signed deal and no company denial. Give the date and source of the first report.
+   - BUYOUT PENDING: a signed deal that hasn’t closed or been called off, however old it is. Give the signing date, offer price, any extra payments, expected closing date, approvals still needed, the gap between the last close and the offer, and the price before the news came out.
+   - BUYOUT HAPPENED: the deal has closed. Give the closing date and final price, warn me that the price data may be stale, skip the other checks and steps, and write “n/a” for the rest of its table row.
+   If a deal was called off in the last 18 months, or a rumor was denied or is older than 90 days, use no flag but say what happened and when. If you find nothing, write “no buyout found”. Don’t call the chart an uptrend if the price is only sitting near an offer.
+B. Price. Compare the last close in the list with a dated price history page. If they differ by more than 0.5%, show both with their dates.
+C. Sales definition. For banks, insurers, asset managers and leasing companies, check that the list uses the same kind of sales in every quarter. These are often mixed up or not updated after a restatement.
+D. Quarter length. Count the weeks in the latest quarter, the quarter before and their year-ago quarters, plus the quarter next quarter will be compared against.
+
+THEN WORK THROUGH THESE STEPS
 
 1. Check the numbers. Find the sales the company reported for the latest quarter, the same quarter a year ago, the quarter before, and that quarter’s year-ago figure. Work out both growth rates. If they differ from the scanner by more than 3 percentage points, show both and explain why (for example a different sales line, currency, restated figures or a data error). Then say whether the company still passes: growth of at least 15%, and at least 10 points higher than the quarter before.
 
@@ -1605,13 +1620,13 @@ FOR EACH COMPANY, WORK THROUGH THESE STEPS
 
 5. Give it one label: REAL (demand, product or pricing the company earned), MIXED (partly real), BOUGHT (mostly acquisitions), ONE-TIME, EASY COMPARISON, CYCLE (a price spike likely to reverse), or DATA ERROR. Add high, medium or low confidence.
 
-6. Judge whether it can last. Look at company guidance, orders, backlog, capacity, customer concentration and competition. Say whether growth is expected to speed up, hold or fade over the next 2 to 4 quarters, and when the year-ago comparison gets harder.
+6. Judge whether it can last. Look at company guidance, orders, backlog, capacity, customer concentration and competition. Say whether growth is expected to speed up, hold or fade over the next 2 to 4 quarters, and when the year-ago comparison gets harder. If the company gives guidance, work out the growth it implies for next quarter and show the math.
 
 7. Check the profits. Say whether margins improved because of more sales, or because of a one-time gain or cost cut. Mention cash flow, debt, cash runway if it loses money, and any recent or planned share sales.
 
 8. Is it early or late? Give the price change over 1, 2 and 3 years. Compare its valuation with its own history and with similar companies. Say how much of the good news already looks priced in, and what the market may be missing, if anything.
 
-9. Look for anything that changes the picture: a pending buyout or merger (a stock pinned near a deal price can’t run), lawsuits, investigations, a drug or product decision, a lost customer, management changes, or heavy insider selling.
+9. Look for anything else that changes the picture: lawsuits, investigations, a drug or product decision, a lost customer, management changes, or heavy insider selling.
 
 10. Fad check. Is this a lasting change or a trend that could fade?
 
@@ -1625,10 +1640,12 @@ RULES
 - Don’t tell me to buy or sell. This is research.
 
 HOW TO ANSWER
-Start with one table of all the companies: ticker, label, confidence, scanner growth, clean growth, does it still pass, and early / middle / late.
+Start each answer with one table of the companies in that group: ticker, label, confidence, scanner growth, clean growth, does it still pass, early / middle / late, and buyout flag.
 
 Then for each company:
-Company (ticker): label, confidence
+Company (ticker): label, confidence, buyout flag if any
+Buyout: the details from check A, or “no buyout found”
+Data problems: only if the price, sales definition or quarter length didn’t match
 Why sales jumped: 1 to 3 sentences
 Fake-jump checks: only the ones that were yes or couldn’t be confirmed
 Clean growth: latest quarter and the quarter before, with the math
@@ -1639,13 +1656,19 @@ What would prove it wrong:
 Next date to watch:
 Sources:
 
-Finish with:
-- The companies with a REAL jump, strongest evidence first, and one sentence on each.
+IN THE LAST ANSWER, after the final group, rank the companies together from 1 to last (except BUYOUT PENDING and BUYOUT HAPPENED, see below), using the research from every group. Rank by how strong the evidence is that the sales jump is real AND likely to last, in this order:
+1. Does clean growth still pass both tests?
+2. How much of the jump came from demand, not acquisitions, one-time items, easy comparisons or price spikes?
+3. Do guidance, backlog or orders support the next 2 to 4 quarters?
+4. Are profits improving because of sales?
+Don’t rank on stock price gains, popularity or the list’s order. This is not a buy ranking. Put BUYOUT PENDING and BUYOUT HAPPENED companies in their own group at the bottom, unranked. Rank BUYOUT RUMORED companies as normal and show the flag.
+
+Under each rank, write 2 to 3 sentences on what happened, one sentence on why it ranks there, and the biggest risk.
+
+Then finish with:
 - The ones that are real and still look early, or say plainly that there are none.
 - Any scanner numbers that were wrong, so I can check my data.
 - What you couldn’t check.
-
-If there are too many companies to do properly in one answer, do them in order, stop after a complete one and ask me to say “continue”. Don’t shorten the checks to fit more in.
 
 THE LIST
 Top ${L.length} of ${NF.rows.length} from a scan on ${ymd(NF.at)}, prices through ${NF.ref}. They passed all of these: market cap of at least $2 billion, price of at least $15, average volume of at least 1 million shares, price above rising 50-day and 200-day averages, sales up at least 15% with growth at least 10 points higher than the quarter before, a better operating margin than last quarter or a year ago, share count up less than 15%, and at least $50 million in yearly sales. The order counts the jump, sales growth and margin improvement equally. It is not a rating. The sales history, cash, debt, cash flow, price-to-sales and price change figures come from the app’s data provider, so check the ones that matter against company filings.
@@ -1887,31 +1910,34 @@ function lnSetup(el,ch,main,T,tk){const n=el.previousElementSibling;if(n&&n.clas
 const LWOK=()=>!!(window.LightweightCharts&&window.LightweightCharts.createChart),LWH={};if(CHO.cdl===undefined)CHO.cdl=true;
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()||"#888";
 const svg0=svg;
-svg=function(c,k){const base=svg0(c,k);if(!LWOK()||!c||!c.hist||k==="w"||k==="m")return base+(LWOK()&&c&&c.hist?`<p class="note">To draw lines, pick 3M or longer.</p>`:"");const m=base.match(/^<div class="rh"[\s\S]*?<\/div><\/div>/);
- return(m?m[0]:"")+`<div class="lwc" data-tk="${esc(c.tk)}" data-lrg="${esc(k)}" role="img" aria-label="Interactive price chart for ${E(c.tk)}: drag to scroll, pinch or scroll to zoom"></div>`};
-async function lwData(tk,c){if(LWH[tk])return LWH[tk];
- if(isLive()){try{const B=swBars(await ok("historical-price-eod/full",{symbol:tk,from:ymd(Date.now()-2008*DAY)}));if(B.c.length>20)return LWH[tk]=B}catch(e){}}
+svg=function(c,k){const base=svg0(k==="m"&&c&&c.hist&&LWOK()&&CDL()?{...c,intra:{m:{none:true}}}:c,k);if(!LWOK()||!c||!c.hist||(k==="w"||k==="m")&&!CDL())return base+(LWOK()&&c&&c.hist?`<p class="note">To draw lines, pick 3M or longer.</p>`:"");const m=base.match(/^<div class="rh"[\s\S]*?<\/div><\/div>/);
+ return(m?m[0]:"")+`<div class="lwc" data-tk="${esc(c.tk)}" data-lrg="${esc(k)}" data-asof="${esc(c._asOf||"")}" role="img" aria-label="Interactive price chart for ${E(c.tk)}: drag to scroll, pinch or scroll to zoom"></div>`};
+async function lwData(tk,c){const D=c&&c._asOf||"",K=D?tk+"@"+D:tk;if(LWH[K])return LWH[K];
+ if(isLive()){try{const B=swBars(await ok("historical-price-eod/full",{symbol:tk,from:ymd((D?Date.parse(D):Date.now())-2008*DAY),...(D?{to:D}:{})}));const z=B.c.length-1;const pre=z>20&&!B.v[z]&&B.d[z]===new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});if(pre)["d","o","h","l","c","v"].forEach(q=>B[q].pop());if(B.c.length>20)return pre?B:LWH[K]=B}catch(e){}}
  const h=c&&c.hist;if(!h||!h.c||h.c.length<3)return null;const B={d:[],o:[],h:[],l:[],c:[],v:[],approx:true};
  for(let i=0;i<h.c.length;i++){const x=h.c[i],p=i?h.c[i-1]:x;B.d.push(new Date(h.d[i]*864e5).toISOString().slice(0,10));B.o.push(p);B.h.push(Math.max(p,x));B.l.push(Math.min(p,x));B.c.push(x);B.v.push(isNaN(h.v[i])?0:h.v[i])}
- return LWH[tk]=B}
+ return LWH[K]=B}
+/* 1W candles use the 15-minute prices when the data plan has them, otherwise daily candles. Times are market time */
+function lwIntra(h){const B={d:[],o:[],h:[],l:[],c:[],v:[],approx:!h.o};for(let i=0;i<h.c.length;i++){const x=h.c[i],t=h.w?h.w[i]:Math.floor(h.d[i]/1000);if(B.d.length&&t<=B.d[B.d.length-1])continue;const p=h.o&&h.o[i]>0?h.o[i]:i?h.c[i-1]:x;
+ B.d.push(t);B.o.push(p);B.h.push(Math.max(p,x,h.h&&h.h[i]>0?h.h[i]:0));B.l.push(Math.min(p,x,h.l&&h.l[i]>0?h.l[i]:Infinity));B.c.push(x);B.v.push(h.v[i]>0?h.v[i]:0)}return B}
 const lgk=(v,t,sy)=>`<span><i style="color:var(${v},${v})">${sy||"- -"}</i> ${t}</span>`;
 const sma=(a,n)=>{const o=[];let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o.push([i,s/n])}return o};
-async function lwMount(el){if(el.dataset.lwm)return;el.dataset.lwm="1";const tk=el.dataset.tk,sw=el.dataset.sw==="1",c=sw?null:ALLC().find(x=>x.tk===tk);
- const B=await lwData(unesc(tk),c);if(!el.isConnected)return;if(!B){el.innerHTML=`<p class="note">Price history unavailable.</p>`;return}
- const L=window.LightweightCharts,up=cssv("--pos"),dn=cssv("--neg"),N=B.c.length,T=B.d;
- const ch=L.createChart(el,{autoSize:true,layout:{background:{type:"solid",color:"transparent"},textColor:cssv("--mut"),fontFamily:getComputedStyle(document.body).fontFamily,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:cssv("--ln")}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,rightOffset:8},crosshair:{mode:L.CrosshairMode.Normal}});el._ch=ch;
+async function lwMount(el){if(el.dataset.lwm)return;el.dataset.lwm="1";const tk=el.dataset.tk,sw=el.dataset.sw==="1",c=sw?null:CFIND(tk,el.dataset.asof);
+ const RG=el.dataset.lrg,ih=!sw&&RG==="w"&&c&&!c._asOf&&c.intra&&c.intra.w&&!c.intra.w.none?c.intra.w:null,B0=ih?lwIntra(ih):await lwData(unesc(tk),c),z=B0&&c&&c._asOf?B0.d.filter(d=>d<=c._asOf).length:-1,B=z<0?B0:z?{...B0,...Object.fromEntries(["d","o","h","l","c","v"].map(q=>[q,B0[q].slice(0,z)]))}:null;if(!el.isConnected)return;if(!B){el.innerHTML=`<p class="note">Price history unavailable.</p>`;return}
+ const L=window.LightweightCharts,up=cssv("--pos"),dn=cssv("--neg"),N=B.c.length,T=B.d,R=RNG.find(x=>x[0]===RG),bars=ih?N:sw?130:R?R[2]:252,gap=Math.max(1,Math.min(5,Math.round(Math.min(bars,N)*.02)));
+ const ch=L.createChart(el,{autoSize:true,layout:{background:{type:"solid",color:"transparent"},textColor:cssv("--mut"),fontFamily:getComputedStyle(document.body).fontFamily,attributionLogo:true},grid:{vertLines:{visible:false},horzLines:{color:cssv("--ln")}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,rightOffset:gap,minBarSpacing:Math.max(.02,Math.min(.5,el.clientWidth*.75/(N+gap)||.5)),timeVisible:!!ih,secondsVisible:false},crosshair:{mode:L.CrosshairMode.Normal}});el._ch=ch;
  let main;if(CDL()){main=ch.addSeries(L.CandlestickSeries,{upColor:up,downColor:dn,borderVisible:false,wickUpColor:up,wickDownColor:dn});main.setData(T.map((t,i)=>({time:t,open:B.o[i],high:B.h[i],low:B.l[i],close:B.c[i]})))}
  else{main=ch.addSeries(L.LineSeries,{color:cssv("--ac"),lineWidth:2});main.setData(T.map((t,i)=>({time:t,value:B.c[i]})))}
  if(CHO.vol){const vs=ch.addSeries(L.HistogramSeries,{priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});vs.priceScale().applyOptions({scaleMargins:{top:.82,bottom:0}});vs.setData(T.map((t,i)=>({time:t,value:B.v[i]||0,color:(B.c[i]>=B.o[i]?up:dn)+"55"})))}
  const maLine=(n,col)=>{const s=ch.addSeries(L.LineSeries,{color:col,lineWidth:1.5,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});s.setData(sma(B.c,n).map(([i,v])=>({time:T[i],value:v})))};
- if(CHO.ma50||sw)maLine(50,"#d9a23a");if(CHO.ma200||sw)maLine(200,"#8a7cf2");
+ if(!ih&&(CHO.ma50||sw))maLine(50,"#d9a23a");if(!ih&&(CHO.ma200||sw))maLine(200,"#8a7cf2");
  const pl=(p,col,t,st)=>{if(nn(p))main.createPriceLine({price:+p,color:col,lineWidth:1,lineStyle:st??2,axisLabelVisible:true,title:""})};
  if(sw){pl(el.dataset.oh,cssv("--oh"),"old high");pl(el.dataset.stop,dn,"stop");pl(el.dataset.tp1,up,"take profit 1");
   const mk=[];if(el.dataset.bd)mk.push({time:el.dataset.bd,position:"belowBar",color:cssv("--oh"),shape:"arrowUp"});if(el.dataset.pld)mk.push({time:el.dataset.pld,position:"belowBar",color:dn,shape:"circle"});
   if(mk.length&&L.createSeriesMarkers)try{L.createSeriesMarkers(main,mk.filter(x=>T.includes(x.time)))}catch(e){}}
  else if(c&&CHO.scen&&hasVal(c)){pl(c.bear,dn,"Bear");pl(c.base,cssv("--mut"),"Base");pl(c.bull,up,"Bull")}
- const R=RNG.find(x=>x[0]===(sw?"m3x":el.dataset.lrg)),bars=sw?130:R?R[2]:252;if(bars!==Infinity&&N>bars)ch.timeScale().setVisibleLogicalRange({from:N-bars,to:N+8});else ch.timeScale().fitContent();
- lnSetup(el,ch,main,T,unesc(tk));
+ if(bars!==Infinity&&N>bars)ch.timeScale().setVisibleLogicalRange({from:N-bars,to:N-1+gap});else ch.timeScale().fitContent();
+ if(ih)el.insertAdjacentHTML("afterend",`<p class="note lwn">15-minute candles${ih.w?", market time":""}. To draw lines, pick 1M or longer.</p>`);else{lnSetup(el,ch,main,T,unesc(tk));if(!sw&&RG==="w"&&c&&c.intra&&c.intra.w&&c.intra.w.none)el.insertAdjacentHTML("afterend",`<p class="note lwn">Daily candles (15-minute prices unavailable on your plan).</p>`)}
  if(!sw&&c&&CHO.scen&&hasVal(c))el.insertAdjacentHTML("afterend",`<div class="lwg lwn">${[["Bear",c.bear,"--neg"],["Base",c.base,"--mut"],["Bull",c.bull,"--pos"]].filter(x=>nn(x[1])).map(x=>lgk(x[2],x[0]+" "+swM(x[1]))).join("")}</div>`);
  if(B.approx)el.insertAdjacentHTML("afterend",`<p class="note lwn">Candles are approximate in demo data (built from closing prices).</p>`)}
 function lwScan(){document.querySelectorAll(".lwc:not([data-lwm])").forEach(el=>{lwMount(el).catch(()=>{el.innerHTML=`<p class="note">Chart couldn’t load.</p>`})})}
